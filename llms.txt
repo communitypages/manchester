@@ -12,7 +12,6 @@ Typical activities: coffee mornings, chatty cafés, ESOL and English classes, jo
 ## Pages
 
 - [Find activities](https://communitypages.org.uk/): searchable list by date, area and postcode, with a printable list.
-- [All listings as plain text](https://communitypages.org.uk/llms-full.txt): every current activity, one per line, grouped by area.
 - [About](https://communitypages.org.uk/about/): who runs the site and what is listed.
 - [For link workers](https://communitypages.org.uk/link-workers/): how to find and print local activities for someone.
 - [For partners](https://communitypages.org.uk/for-partners/): licences for organisations to show the live activities list on their own website.

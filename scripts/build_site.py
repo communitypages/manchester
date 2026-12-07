@@ -1,4 +1,4 @@
-"""Step 2 of the daily update: rebuilds index.html (and sitemap.xml, llms.txt, llms-full.txt) from the calendar copy.
+"""Step 2 of the daily update: rebuilds index.html (and sitemap.xml, llms.txt) from the calendar copy.
 Usage: python3 scripts/build_site.py --pages pages/ --today 2026-10-27 --window-end 2027-03-27
 Stops without changing anything if the calendar looks wrong (e.g. the feed came back nearly empty).
 """

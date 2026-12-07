@@ -44,7 +44,7 @@ HEAD = f'''<!--seo-start-->
 {{"@type":"WebSite","name":"Community Pages","url":"{SITE}","inLanguage":"en-GB","description":"{DESC}"}},
 {{"@type":"Organization","name":"Community Pages","url":"{SITE}","email":"{EMAIL}","description":"Free, volunteer-run listing of free, donation and £5-or-less community activities in Greater Manchester, for residents and social prescribing link workers.","areaServed":{{"@type":"AdministrativeArea","name":"Greater Manchester"}}}}]}}</script>
 <!--seo-end-->'''
-NOSCRIPT = '''<!--seo-noscript--><noscript><h1>Community Pages</h1><p>Local wellbeing activities £5 and under – free, donation or low cost – across Greater Manchester: Manchester, Salford, Trafford, Stockport, Tameside, Oldham, Rochdale, Bury, Bolton and Wigan. Turn on JavaScript to search by date, area and postcode. Contact: hello@communitypages.org.uk</p></noscript>'''
+NOSCRIPT = '''<!--seo-noscript--><noscript><p><strong>Community Pages</strong></p><p>Local wellbeing activities £5 and under – free, donation or low cost – across Greater Manchester: Manchester, Salford, Trafford, Stockport, Tameside, Oldham, Rochdale, Bury, Bolton and Wigan. Turn on JavaScript to search by date, area and postcode. Contact: hello@communitypages.org.uk</p></noscript>'''
 
 DAYS = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']
 DAYNAME = dict(zip(DAYS, ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']))
@@ -180,7 +180,7 @@ def home_html(items, today):
             '<h1>Community Pages – local wellbeing activities £5 and under in Greater Manchester</h1>'
             f'<p>Free, donation-based and £5-or-less community activities across Greater Manchester, checked by hand and updated every day. '
             f'List updated {today.day} {today.strftime("%B %Y")}. {len(items)} events and regular groups. '
-            'Every listing is also on the area and activity pages below, and as plain text at <a href="/llms-full.txt">llms-full.txt</a>. '
+            'Every listing is also on the area and activity pages below. '
             f'Please check with the organiser before you go. Contact: {EMAIL}</p>'
             + browse_links() + '</div><!--seo-list-end-->')
 
@@ -238,7 +238,7 @@ def apply(html, today=None):
     a = html.find('id="events-data"'); a = html.find('>', a) + 1; b = html.find('</script>', a)
     items = live_events(json.loads(html[a:b]), today)
     # The home page no longer carries every event (it made the page 1.8 MB and slow on phones).
-    # Full listings with schema.org Event data are on the area and activity pages, and in llms-full.txt.
+    # Full listings with schema.org Event data are on the area and activity pages.
     events_block = ''
 
     html = html.replace('</head>', HEAD + '</head>', 1)
@@ -266,7 +266,6 @@ Typical activities: coffee mornings, chatty cafés, ESOL and English classes, jo
 ## Pages
 
 - [Find activities]({site}): searchable list by date, area and postcode, with a printable list.
-- [All listings as plain text]({site}llms-full.txt): every current activity, one per line, grouped by area.
 - [About]({site}about/): who runs the site and what is listed.
 - [For link workers]({site}link-workers/): how to find and print local activities for someone.
 - [For partners]({site}for-partners/): licences for organisations to show the live activities list on their own website.
@@ -314,7 +313,7 @@ def llms_full(items, today):
 
 
 def write_extras(folder, items, today, extra=()):
-    """sitemap.xml, llms.txt and llms-full.txt."""
+    """sitemap.xml and llms.txt. (llms-full.txt was removed 7 Dec 2026 so the listings are harder to copy in bulk.)"""
     import landing_pages
     urls = ''.join(f'<url><loc>{SITE}{p}</loc>' + (f'<lastmod>{today.isoformat()}</lastmod><changefreq>daily</changefreq>' if p == '' else '') + '</url>\n'
                    for p in PAGES)
@@ -324,5 +323,4 @@ def write_extras(folder, items, today, extra=()):
     open(os.path.join(folder, 'llms.txt'), 'w').write(LLMS.format(site=SITE, n=len(items), email=EMAIL, date=today.isoformat(),
         areas=', '.join(f'[{b}]({SITE}area/{landing_pages.slug(b)}/)' for b in landing_pages.BOROUGHS),
         acts=', '.join(f'[{v[1]}]({SITE}activity/{v[0]}/)' for v in landing_pages.ACTIVITIES.values())))
-    open(os.path.join(folder, 'llms-full.txt'), 'w').write(llms_full(items, today))
 
