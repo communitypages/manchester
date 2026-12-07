@@ -5,7 +5,7 @@
 <meta name="description" content="437 free, donation and £5-or-less activities in Manchester: coffee mornings, ESOL, walks, stay and play, craft groups, lunch clubs and more. Checked by hand, updated daily.">
 <link rel="canonical" href="https://communitypages.org.uk/area/manchester/">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://unpkg.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#1C6B61">
 <meta property="og:type" content="website">
@@ -210,6 +210,19 @@ html,body{background:#fff!important;color:#000!important}
 .p-foot{margin-top:6px;font-size:7.5pt;border-top:1px solid #000;padding-top:3px}
 }
 .welcome{padding:8px 0 32px}.welcome .gobtn{font-size:17px;padding:12px 20px;margin:4px 0 20px}.welcome .links h2{font-size:17px;margin:18px 0 6px;color:var(--ink)}.welcome .links p{margin:0;line-height:1.9}#list{min-height:100vh}.loading{padding:32px 0;margin:0;font-size:17px;color:var(--muted)}.top .lede{display:none!important}.homeintro{display:block;font-size:19px;margin:6px 0 4px;color:var(--ink)}.restop{padding-top:14px}.restop .checknote,.restop .addev,.restop .printnote{margin:0 0 10px}.restop .pcmsg{display:block;margin:0 0 10px}#near.off{visibility:hidden}.top h1{cursor:pointer}.gobtn{font-size:17px;padding:11px 22px}.tilehead{font-size:18px;margin:22px 0 10px;color:var(--ink)}.ev>div,.res>div{min-width:0}.meta.addr{white-space:normal;overflow-wrap:anywhere}.evtitle{overflow-wrap:anywhere}.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;padding-bottom:32px}.tile{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:var(--ink)}.tile strong{font-size:17px}.tile span{font-size:14px;color:var(--muted)}.tile:hover,.tile:focus{border-color:var(--accent)}
+.pclabel{flex:1 0 100%;font-size:16px;font-weight:700;color:var(--ink);margin:0 0 2px}
+.pcrow{margin-top:4px}.pcrow .pcin{flex:0 1 240px;font-size:16px;padding:10px 12px}
+.nearbtn{background:var(--card);color:var(--accent);border:1.5px solid var(--accent);font-size:16px;padding:9px 16px}
+.nearbtn.on{background:var(--accent);color:var(--accent-ink)}
+.qrow{margin-top:10px}.qrow .gobtn{margin-left:0}
+#near.off{display:none}
+.evplace{font-weight:400;color:var(--muted)}
+.qchips .chip{font-size:15px;padding:7px 14px}
+@media (max-width:600px){.pcrow,.qrow{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pclabel{grid-column:1/-1}.pcrow .pcin{width:100%}.nearbtn{width:100%}#near{grid-column:1/-1}.qrow .sbox{grid-column:1/-1}.qrow .gobtn{width:100%}.qchips .chip{font-size:14px;padding:6px 12px}}
+.viewtog{display:flex;gap:6px;padding-top:10px;align-items:center;flex-wrap:wrap}.vsep{width:1px;height:26px;background:var(--line);margin:0 4px}.viewtog .chip{font-size:15px;padding:7px 16px}
+#cpmap{height:65vh;min-height:360px;border-radius:14px;border:1.5px solid var(--line);margin:8px 0 6px;z-index:0}
+.mapnote{color:var(--muted);font-size:15px;margin:0 0 24px}
+#cpmap .leaflet-popup-content{font-family:inherit;font-size:15px;line-height:1.4}#cpmap .leaflet-popup-content h3{margin:0 0 2px;font-size:16px}#cpmap .leaflet-popup-content .addr{margin:0 0 6px}#cpmap .leaflet-popup-content .addr a{color:var(--muted)}#cpmap .leaflet-popup-content ul{margin:0 0 8px;padding-left:18px;max-height:180px;overflow:auto}#cpmap .seeall{font-size:15px;padding:8px 14px}
 </style>
 <div id="app"><!--seo-list-start--><p id="seo-loading">Loading…</p><div class="wrap" id="seo-list"><h1>Things to do in Manchester</h1><p>437 free, donation-based and £5-or-less activities and groups in Manchester. Covers City centre &amp; Ardwick, Hulme &amp; Moss Side, Chorlton &amp; Whalley Range, Fallowfield, Rusholme &amp; Levenshulme, Gorton, Longsight &amp; Openshaw, Didsbury &amp; Withington, Wythenshawe, North Manchester. Good for anyone looking for something to do nearby, and for social prescribing link workers.</p><p>Updated 7 December 2026. Please check with the organiser before you go.</p><h2>Regular weekly and monthly groups</h2>
 <h3>Mondays</h3><ul class="ev"><li><div class="t">Chit Chat Chai</div><div class="m">Every Monday, 09:00–13:00 · St Margaret&#x27;s Centre and Playing Fields, Chorlton, Manchester, M21 0TT · Chorlton &amp; Whalley Range · £5 and under · Run by St Margaret&#x27;s Centre</div><div class="i">Contact Jenny: stmargaretscentre1@gmail.com</div></li><li><div class="t">ESOL Class – Hulme Community Forum</div><div class="m">Every Monday, 09:00–13:00 (until 28 Dec 2026) · Somali Advice Link, 141-154 Princess Road, Moss Side, Manchester M14 4RE · Hulme &amp; Moss Side · Free · Run by Hulme Community Forum</div><div class="i">Not yet checked</div> <a href="https://manchester.placecal.org/partners/hulme-community-forum" rel="nofollow noopener">More info</a></li><li><div class="t">Radio Course (ages 19–30) – Reform Radio</div><div class="m">Every Monday and Tuesday and Wednesday and Thursday and Friday, 09:00–17:00 (until 29 Jan 2027) · Reform Radio, Bonded Warehouse, 18 Lower Byrom Street, Manchester M3 4AP · City centre &amp; Ardwick · Free · Run by Reform Radio CIC</div><div class="i">Apply first – check with organiser for how to apply and the closing date. Mon 18 – Fri 29 January 2027, weekdays 9am–5pm. Radio presenting, producing, scripting, interviewing and live broadcasting using professional equipment. For ages 19–30, not in full-time work or education, living in Manchester.</div></li><li><div class="t">Record Label Course (ages 19–30) – Reform Radio</div><div class="m">2nd and 3rd Monday and Tuesday and Wednesday and Thursday and Friday of the month, 09:00–17:00 (until 18 Dec 2026) · Reform Radio, Bonded Warehouse, 18 Lower Byrom Street, Manchester M3 4AP · City centre &amp; Ardwick · Free · Run by Reform Radio CIC</div><div class="i">Apply first – check with organiser for how to apply and the closing date. Mon 14 – Fri 18 December, weekdays 9am–5pm. Learn how to run a record label: artist development, releases, contracts, royalties and promotion, with guest speakers and a practical project.</div></li><li><div class="t">Video Podcasting Course (ages 19–30) – Reform Radio</div><div class="m">Every Monday and Tuesday and Wednesday and Thursday and Friday, 09:00–17:00 · Reform Radio, Bonded Warehouse, 18 Lower Byrom Street, Manchester M3 4AP · City centre &amp; Ardwick · Free · Run by Reform Radio CIC</div><div class="i">Apply first – check with organiser for how to apply and the closing date. Mon 15 – Fri 26 February 2027, weekdays 9am–5pm. Develop podcast ideas, plan episodes, interview, record and edit audio/video, and leave with your own podcast. For ages 19–30, not in full-time work or education, living in Manchester.</div></li><li><div class="t">Stay and Play (term time) – St Mary&#x27;s Moston</div><div class="m">Every Monday, 09:15–11:00 (until 28 Dec 2026) · St Mary&#x27;s Church, 47 Nuthurst Rd, Moston M40 0EW · North Manchester · Free · Run by St Mary&#x27;s Church Moston</div><div class="i">Term time only. Contact: Rev Sofia Makasare, 0161 264 9982
@@ -243,7 +256,7 @@ var WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
 var S={tab:"on",q:"",when:"week",area:"",cat:"",free:false,drop:false,oneoff:false,open:{},pc:"",near:"2"};
 try{var saved=JSON.parse(sessionStorage.getItem("mcr-ui")||"null");if(saved){for(var k in saved)S[k]=saved[k];S.open={};}}catch(e){}S.area="";var HOMEWHEN=S.when;try{var UP=new URLSearchParams(location.search);if(UP.get("q")&&!window.CP_ONLY){S.q=UP.get("q");S.when=UP.get("when")||"all";S.go=true;S.pc="";HOMEWHEN=S.when;history.replaceState(null,"",location.pathname);}}catch(e){}if(window.CP_ONLY&&window.CP_ONLY.when){S.when=window.CP_ONLY.when;}
-function remember(){try{sessionStorage.setItem("mcr-ui",JSON.stringify({tab:S.tab,q:S.q,when:(window.CP_ONLY&&window.CP_ONLY.when)?HOMEWHEN:S.when,date:S.date,area:S.area,cat:S.cat,free:S.free,drop:S.drop,oneoff:S.oneoff,pc:S.pc,near:S.near,go:S.go}));}catch(e){}}
+function remember(){try{sessionStorage.setItem("mcr-ui",JSON.stringify({tab:S.tab,q:S.q,when:(window.CP_ONLY&&window.CP_ONLY.when)?HOMEWHEN:S.when,date:S.date,area:S.area,cat:S.cat,free:S.free,drop:S.drop,oneoff:S.oneoff,pc:S.pc,near:S.near,go:S.go,view:S.view}));}catch(e){}}
 
 var canEdit=false, art=null, readOnly=false;
 
@@ -374,8 +387,9 @@ function venueLL(ev){if(ev._ll!==undefined)return ev._ll;if(ev.ll){ev._ll=ev.ll;
 var PCF={};function fullPc(s){s=(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");var m=s.match(/^([A-Z]{1,2}\d{1,2}[A-Z]?)(\d[A-Z]{2})$/);return m?[m[1],m[2]]:null;}
 function loadPc(o){if(PCF[o]!==undefined||!PCLL[o])return;PCF[o]=null;fetch("/pc/"+o+".json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){PCF[o]=d||{};render();}).catch(function(){PCF[o]={};});}
 function exactLL(){var f=fullPc(S.pc);if(!f)return null;var t=PCF[f[0]];if(t===undefined){loadPc(f[0]);return null;}return t&&t[f[1]]||null;}
-function userLL(){var e=exactLL();if(e)return e;var o=outward(S.pc);return o&&PCLL[o]?PCLL[o]:null;}
+function userLL(){if(S.geo)return S.geo;var e=exactLL();if(e)return e;var o=outward(S.pc);return o&&PCLL[o]?PCLL[o]:null;}
 function miles(a,b){var r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)*Math.sin(dn/2);return 3959*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+function whereName(){return S.geo?"you":S.pc.toUpperCase();}
 function distOf(ev){var u=userLL(),v=venueLL(ev);return (u&&v)?miles(u,v):null;}
 function distText(ev){var d=distOf(ev);if(d===null)return "";return d<0.5?"under ½ mile":"about "+(d<10?d.toFixed(1):Math.round(d))+" mi";}
 /* ---------- filtering ---------- */
@@ -551,7 +565,7 @@ function printList(noPrint){
   }
   var span=iso(from)===iso(to)?fmtDate(iso(from)):fmtDate(iso(from))+' to '+fmtDate(iso(to));
   var f=[span];
-  if(userLL())f.push('within '+S.near+(S.near==="1"?' mile':' miles')+' of '+S.pc.toUpperCase());
+  if(userLL())f.push('within '+S.near+(S.near==="1"?' mile':' miles')+' of '+whereName());
   if(S.cat)f.push(S.cat);
   if(S.q)f.push('search: “'+S.q+'”');
   var t=today();
@@ -564,22 +578,66 @@ function printList(noPrint){
 window.addEventListener("beforeprint",function(){try{if(LOADED)printList(true);}catch(e){}});
 /* ---------- views ---------- */
 var app=document.getElementById("app");
+
+/* ---------- map view (Leaflet loads only when someone taps Map) ---------- */
+var LF=null,MAPO=null;
+function needLeaflet(cb){if(window.L){cb();return;}if(LF){LF.push(cb);return;}LF=[cb];
+ var c=document.createElement("link");c.rel="stylesheet";c.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(c);
+ var j=document.createElement("script");j.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+ j.onload=function(){var q=LF;LF=null;q.forEach(function(f){f()});};
+ j.onerror=function(){LF=null;var n=document.getElementById("mapnote");if(n)n.textContent="Sorry, the map couldn’t load. Please use the list instead.";};
+ document.head.appendChild(j);}
+function mapVenues(){
+  var r=range(),V={},order=[];
+  var pool=EVENTS.filter(function(ev){return matches(ev)});
+  for(var d=r[0];d<=r[1];d=addDays(d,1)){
+    pool.forEach(function(ev){
+      if(!occursOn(ev,d))return;var ll=ev.ll||venueLL(ev);if(!ll)return;
+      var k=ll[0].toFixed(4)+","+ll[1].toFixed(4);
+      var x=V[k]||(V[k]={ll:ll,venue:ev.venue||"",name:metaShort(ev),items:{},n:0});if(!x.n)order.push(x);
+      var key=ev.id;if(!x.items[key]){x.items[key]={t:shortTitle(ev),w:WD[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()]+(ev.start?" "+ev.start:""),c:ev.cost};x.n++;}
+    });
+  }
+  return order;
+}
+function drawMap(){
+  var vs=mapVenues(),note=document.getElementById("mapnote");
+  var acts=vs.reduce(function(s,x){return s+x.n},0);
+  if(note)note.textContent=vs.length?(vs.length+" place"+(vs.length===1?"":"s")+" with "+acts+" activit"+(acts===1?"y":"ies")+". Tap a dot to see what’s on."):"";
+  if(!vs.length){document.getElementById("cpmap").outerHTML=renderOn();return;}
+  needLeaflet(function(){
+    var el=document.getElementById("cpmap");if(!el)return;
+    if(MAPO){try{MAPO.remove()}catch(e){}}
+    var m=MAPO=L.map(el,{scrollWheelZoom:false});
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(m);
+    m.on("focus",function(){m.scrollWheelZoom.enable()});
+    var pts=[];
+    vs.forEach(function(x){
+      var its=Object.keys(x.items).map(function(k){return x.items[k]});
+      var li=its.slice(0,8).map(function(i){return '<li>'+esc(i.t)+' <small>· '+esc(i.w)+'</small></li>'}).join('')+(its.length>8?'<li><small>and '+(its.length-8)+' more</small></li>':'');
+      var u=mapURL(x.venue);
+      L.circleMarker(x.ll,{radius:8,weight:2,color:"#fff",fillColor:"#1C6B61",fillOpacity:.95}).addTo(m)
+       .bindPopup('<h3>'+esc(x.name)+'</h3>'+(u?'<p class="addr"><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(x.venue)+'</a></p>':'')+'<ul>'+li+'</ul><button type="button" class="btn seeall" data-venue="'+esc(x.name.split(",")[0])+'">See these in the list</button>',{maxWidth:290});
+      pts.push(x.ll);
+    });
+    var me=userLL();
+    if(me){L.circleMarker(me,{radius:9,weight:3,color:"#fff",fillColor:"#F2C230",fillOpacity:1}).addTo(m).bindPopup(S.geo?"You are here":"Your postcode");pts.push(me);}
+    if(me){var z={"1":14,"2":13,"3":12,"5":12,"10":11}[S.near]||12;m.setView(me,z);}
+    else m.fitBounds(pts,{padding:[24,24],maxZoom:15});
+  });
+}
+function alertMsg(t){var l=document.getElementById("list");if(l)l.insertAdjacentHTML("afterbegin",'<p class="pcmsg" role="status">'+esc(t)+'</p>');}
 function shell(){
   app.innerHTML=
   '<div class="wrap"><header class="top"><div class="brand"><div>'+
-  '<p class="eyebrow"><span class="hex" aria-hidden="true"></span>Greater Manchester</p>'+
-  '<h1>'+(window.CP_ONLY?window.CP_ONLY.h1:'Community Pages')+'</h1>'+
-  '<p class="lede">Local activities £5 and under</p>'+'<p class="homeintro">'+(window.CP_ONLY?window.CP_ONLY.intro:'Find free and low-cost groups and activities across Greater Manchester.')+'</p>'+
+  '<h1>'+(window.CP_ONLY?window.CP_ONLY.h1:'Find activities near you')+'</h1>'+
+  '<p class="lede">Local activities £5 and under</p>'+'<p class="homeintro">'+(window.CP_ONLY?window.CP_ONLY.intro:'Free and low-cost groups across Greater Manchester, all £5 and under.')+'</p>'+
   '</div></div>'+
   '</header></div>'+
   '<div class="filters"><div class="wrap">'+
-  '<div class="row"><div class="sbox"><svg class="sicon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input class="search" id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search by activity, group, venue or area" aria-label="Search all activities"><button type="button" class="sclear" id="qclear" aria-label="Clear search" hidden>×</button></div>'+
-  '<select class="sel" id="when" aria-label="When"><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="weekend">This weekend</option><option value="week">Next 7 days</option><option value="month">Next 30 days</option><option value="all">Next 3 months</option><option value="date">Pick a date…</option></select><input type="date" class="sel" id="pickdate" aria-label="Choose a date" hidden>'+
-  
-  '</div>'+
-  '<div class="row pcrow"><input class="sel pcin" id="pc" type="text" inputmode="text" autocomplete="postal-code" placeholder="Postcode, e.g. M19 3AB" aria-label="Your postcode">'+
-  '<select class="sel" id="near" aria-label="Distance"><option value="1">Within 1 mile</option><option value="2">Within 2 miles</option><option value="3">Within 3 miles</option><option value="5">Within 5 miles</option><option value="10">Within 10 miles</option></select>'+
-  '<button type="button" class="btn gobtn" id="gobtn">Search</button></div>'+
+  '<div class="row pcrow"><label class="pclabel" for="pc">Your postcode, to see what\'s near you</label><input class="sel pcin" id="pc" type="text" inputmode="text" autocomplete="postal-code" placeholder="e.g. M19 3AB"><button type="button" class="btn nearbtn" id="nearbtn">📍 Near me</button><select class="sel" id="near" aria-label="Distance"><option value="1">Within 1 mile</option><option value="2">Within 2 miles</option><option value="3">Within 3 miles</option><option value="5">Within 5 miles</option><option value="10">Within 10 miles</option></select></div>'+
+  '<div class="row qrow"><div class="sbox"><svg class="sicon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input class="search" id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search activities or groups" aria-label="Search all activities"><button type="button" class="sclear" id="qclear" aria-label="Clear search" hidden>×</button></div><select class="sel" id="when" aria-label="When"><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="weekend">This weekend</option><option value="week">Next 7 days</option><option value="month">Next 30 days</option><option value="all">Next 3 months</option><option value="date">Pick a date…</option></select><input type="date" class="sel" id="pickdate" aria-label="Choose a date" hidden><button type="button" class="btn gobtn" id="gobtn">Search</button></div>'+
+  '<div class="viewtog" role="group" aria-label="Filters and view"><button type="button" class="chip" data-free="1">Free only</button><span class="vsep" aria-hidden="true"></span><button type="button" class="chip" data-view="list">☰ List</button><button type="button" class="chip" data-view="map">🗺️ Map</button></div>'+
   
   ((window.CP_ONLY&&window.CP_ONLY.split)?'<div class="chips" role="group" aria-label="Show activities for"><button type="button" class="chip" data-who="">All</button><button type="button" class="chip" data-who="women">Women</button><button type="button" class="chip" data-who="girls">Girls</button></div>':'')+
   '</div></div>'+
@@ -588,8 +646,8 @@ function shell(){
   S.cat="";
   var q=document.getElementById("q"); q.value=S.q;
   document.getElementById("when").value=S.when;
-  var pcin=document.getElementById("pc"),nr=document.getElementById("near");pcin.value=S.pc;nr.value=S.near;
-  var tpc; pcin.addEventListener("input",function(){clearTimeout(tpc);tpc=setTimeout(function(){S.pc=pcin.value.trim();remember();render();},300)});
+  var pcin=document.getElementById("pc"),nr=document.getElementById("near"),nb=document.getElementById("nearbtn");pcin.value=S.pc;nr.value=S.near;if(!navigator.geolocation)nb.hidden=true;nb.addEventListener("click",function(){if(S.geo){S.geo=null;nb.classList.remove("on");nb.textContent="📍 Near me";render();return;}nb.textContent="Finding you…";navigator.geolocation.getCurrentPosition(function(pos){S.geo=[pos.coords.latitude,pos.coords.longitude];S.pc="";pcin.value="";S.go=true;nb.classList.add("on");nb.textContent="📍 Near you ✕";remember();render();},function(){nb.textContent="📍 Near me";alertMsg("Couldn\u2019t find your location. Please type your postcode instead.");pcin.focus();},{timeout:10000,maximumAge:600000});});document.querySelectorAll(".chip[data-cat]").forEach(function(c){c.addEventListener("click",function(){var v=c.getAttribute("data-cat");S.cat=S.cat===v?"":v;S.go=true;remember();render();});});document.querySelectorAll(".chip[data-free]").forEach(function(c){c.addEventListener("click",function(){S.free=!S.free;S.go=true;remember();render();});});document.querySelectorAll(".chip[data-view]").forEach(function(c){c.addEventListener("click",function(){S.view=c.getAttribute("data-view");if(S.view==="map")S.go=true;remember();render();});});
+  var tpc; pcin.addEventListener("input",function(){S.geo=null;nb.classList.remove("on");clearTimeout(tpc);tpc=setTimeout(function(){S.pc=pcin.value.trim();remember();render();},300)});
   nr.addEventListener("change",function(e){S.near=e.target.value;remember();render()});
   var qc=document.getElementById("qclear");
   var tmr; q.addEventListener("input",function(){qc.hidden=!q.value;clearTimeout(tmr);tmr=setTimeout(function(){S.q=q.value.trim();remember();render();},200)});
@@ -602,22 +660,23 @@ function shell(){
   
   document.getElementById("gobtn").addEventListener("click",function(){var qi=document.getElementById("q"),pi=document.getElementById("pc");S.q=qi.value.trim();S.pc=pi.value.trim();S.go=true;remember();render();});document.querySelector(".top h1").addEventListener("click",function(){S.go=false;S.q="";S.pc="";document.getElementById("q").value="";document.getElementById("pc").value="";document.getElementById("qclear").hidden=true;remember();render();});
   document.querySelectorAll(".chip[data-who]").forEach(function(c){c.addEventListener("click",function(){WHO=c.getAttribute("data-who");if(ALLEV)EVENTS=whoFilter(ALLEV);S.limit=0;render();});});
-  document.getElementById("list").addEventListener("click",function(e){if(e.target.closest("[data-print]")){printList();return;}if(e.target.closest("[data-go]")){S.go=true;remember();render();return;}if(e.target.closest("[data-more]")){S.go=true;remember();S.limit=(S.limit||50)+50;render();return;}if(e.target.closest("[data-clearq]")){var qi=document.getElementById("q");qi.value="";document.getElementById("qclear").hidden=true;S.q="";remember();render();qi.focus();return;}if(e.target.closest("[data-clearpc]")){S.pc="";document.getElementById("pc").value="";remember();render();return;}var a=e.target.closest(".meta.addr");if(a){var x=a.getAttribute("aria-expanded")==="true";a.textContent=a.getAttribute(x?"data-short":"data-full");a.setAttribute("aria-expanded",String(!x));e.stopPropagation();return;}onListClick(e);});
+  document.getElementById("list").addEventListener("click",function(e){var sv=e.target.closest("[data-venue]");if(sv){var qi=document.getElementById("q");S.q=sv.getAttribute("data-venue");qi.value=S.q;document.getElementById("qclear").hidden=false;S.view="list";S.go=true;remember();render();window.scrollTo(0,0);return;}if(e.target.closest("[data-print]")){printList();return;}if(e.target.closest("[data-go]")){S.go=true;remember();render();return;}if(e.target.closest("[data-more]")){S.go=true;remember();S.limit=(S.limit||50)+50;render();return;}if(e.target.closest("[data-clearq]")){var qi=document.getElementById("q");qi.value="";document.getElementById("qclear").hidden=true;S.q="";remember();render();qi.focus();return;}if(e.target.closest("[data-clearpc]")){S.pc="";document.getElementById("pc").value="";remember();render();return;}var a=e.target.closest(".meta.addr");if(a){var x=a.getAttribute("aria-expanded")==="true";a.textContent=a.getAttribute(x?"data-short":"data-full");a.setAttribute("aria-expanded",String(!x));e.stopPropagation();return;}onListClick(e);});
   
 }
 function render(){
   document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected",String(t.getAttribute("data-tab")===S.tab))});
-  document.querySelectorAll(".chip[data-cat]").forEach(function(c){c.setAttribute("aria-pressed",String(c.getAttribute("data-cat")===S.cat))});document.querySelectorAll(".chip[data-who]").forEach(function(c){c.setAttribute("aria-pressed",String(c.getAttribute("data-who")===WHO))});
+  document.querySelectorAll(".chip[data-cat]").forEach(function(c){c.setAttribute("aria-pressed",String(c.getAttribute("data-cat")===S.cat))});document.querySelectorAll(".chip[data-free]").forEach(function(c){c.setAttribute("aria-pressed",String(!!S.free))});document.querySelectorAll(".chip[data-view]").forEach(function(c){c.setAttribute("aria-pressed",String(c.getAttribute("data-view")===(S.view||"list")))});document.querySelectorAll(".chip[data-who]").forEach(function(c){c.setAttribute("aria-pressed",String(c.getAttribute("data-who")===WHO))});
   var searching=!!qWords().length; document.getElementById("when").hidden=S.tab!=="on";
   var list=document.getElementById("list");
   if(S.when==="date"&&(!S.date||S.date<iso(today())))S.date=iso(today()); document.getElementById("pickdate").hidden=S.when!=="date";
-  var hasPc=!!(S.pc||"").trim(),okPc=!!userLL();document.getElementById("near").classList.toggle("off",!okPc);
-  var pmText=hasPc&&!okPc?(outward(S.pc).length>=2?"Postcode not recognised – try the first part, e.g. M19 or SK4":""):(okPc?(exactLL()?"Distances are in a straight line from your postcode, not by road.":"Distances are rough, from the middle of the postcode area. Add your full postcode for more accurate distances."):"");
-  S.tab="on"; S.free=false; S.drop=false; S.oneoff=false; var sig=[S.q,S.when,S.date,S.area,S.cat,S.pc,S.near].join("|"); if(sig!==S.sig){S.sig=sig;S.limit=50;} if(searching||hasPc)S.go=true;
+  var hasPc=!!(S.pc||"").trim(),okPc=!!userLL();if(S.geo)hasPc=false;document.getElementById("near").classList.toggle("off",!okPc);
+  var pmText=hasPc&&!okPc?(outward(S.pc).length>=2?"Postcode not recognised – try the first part, e.g. M19 or SK4":""):(okPc?(S.geo?"Distances are in a straight line from where you are, not by road.":exactLL()?"Distances are in a straight line from your postcode, not by road.":"Distances are rough, from the middle of the postcode area. Add your full postcode for more accurate distances."):"");
+  S.tab="on"; S.drop=false; S.oneoff=false; var sig=[S.q,S.when,S.date,S.area,S.cat,S.free,S.pc,String(S.geo),S.near].join("|"); if(sig!==S.sig){S.sig=sig;S.limit=50;} if(searching||hasPc||S.geo||S.cat||S.free)S.go=true;
   document.body.classList.toggle("home",!S.go);
-  var top=S.go?'<div class="restop"><p class="checknote">Times can change. Please check with the organiser before you go.</p><p class="printrow"><button type="button" class="btn printbtn" data-print="1">🖨️ Print this list</button></p>'+(pmText?'<span class="pcmsg" aria-live="polite">'+esc(pmText)+'</span>':'')+'</div>':'';
+  var top=S.go?'<div class="restop"><p class="checknote">Times can change. Please check with the organiser before you go.</p>'+(S.view==="map"?'':'<p class="printrow"><button type="button" class="btn printbtn" data-print="1">🖨️ Print this list</button></p>')+(pmText?'<span class="pcmsg" aria-live="polite">'+esc(pmText)+'</span>':'')+'</div>':'';
   if(!S.go){S.limit=10;if(!LOADED){if(homeData()){list.innerHTML=withHome(renderOn);}else list.innerHTML='<p class="loading">Loading activities…</p>';loadData();return;}list.innerHTML=renderOn();return;}
   if(!LOADED){list.innerHTML=top+'<p class="loading">Loading activities…</p>';loadData();return;}
+  if(S.view==="map"){list.innerHTML=top+'<div id="cpmap" role="region" aria-label="Map of activities"></div><p class="mapnote" id="mapnote"></p>';drawMap();return;}
   list.innerHTML = top+(searching?renderSearch():renderOn());
 }
 /* the next few days' activities are built into the home page, so the list shows straight away while the full list loads */
@@ -633,20 +692,21 @@ function renderOn(){
     if(!items.length) continue;
     if(shown>=LIM){total+=items.length; continue;}
     items.sort(function(a,b){return (a.start||"00:00").localeCompare(b.start||"00:00")||a.title.localeCompare(b.title)});
+    var seen={};items.forEach(function(ev){var k=shortTitle(ev).toLowerCase();seen[k]=(seen[k]||0)+1;});
     var s=iso(d), tag=s===t?"Today":(s===iso(addDays(today(),1))?"Tomorrow":"");
     total+=items.length; items=items.slice(0,LIM-shown); shown+=items.length;
     html+='<section class="day"><div class="dayhead"><span class="dnum">'+d.getDate()+'</span><span class="dname">'+["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()]+'</span><span class="dmonth">'+MONLONG[d.getMonth()]+'</span>'+(tag?'<span class="dtag">'+tag+'</span>':'')+'</div>';
     items.forEach(function(ev){
       var key=ev.id+"@"+s, open=!!S.open[key];
       html+='<article class="ev"><div class="time">'+(ev.start?esc(ev.start)+(ev.end?'<small>to '+esc(ev.end)+'</small>':''):'All day')+'</div><div>'+
-      '<button class="evtitle" data-open="'+esc(key)+'" aria-expanded="'+open+'">'+esc(shortTitle(ev))+'</button>'+
+      '<button class="evtitle" data-open="'+esc(key)+'" aria-expanded="'+open+'">'+esc(shortTitle(ev))+(seen[shortTitle(ev).toLowerCase()]>1&&locality(ev)?'<span class="evplace"> – '+esc(locality(ev))+'</span>':'')+'</button>'+
       (mapURL(ev.venue)?'<div class="meta">'+mapA(ev.venue,esc(metaShort(ev)),"maplink")+(distText(ev)?' · '+esc(distText(ev)):'')+'</div>':'<button type="button" class="meta addr" aria-expanded="false" data-full="'+esc(ev.venue||"")+'" data-short="'+esc(metaShort(ev)+(distText(ev)?" · "+distText(ev):""))+'">'+esc(metaShort(ev)+(distText(ev)?" · "+distText(ev):""))+'</button>')+
       '<div class="tags">'+tagsHTML(ev,true)+'</div>'+(open?detailHTML(ev,s):'')+'</div></article>';
     });
     html+='</section>';
   }
   var label={today:"today",tomorrow:"tomorrow",weekend:"this weekend",week:"in the next 7 days",month:"in the next 30 days",all:"coming up"}[S.when]; if(S.when==="date"){var pd=parse(S.date);label=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][pd.getDay()]+" "+pd.getDate()+" "+MONLONG[pd.getMonth()];}
-  if(!total) return '<p class="empty">Nothing matches '+label+(userLL()?' within '+S.near+(S.near==="1"?' mile':' miles')+' of '+esc(S.pc.toUpperCase()):'')+'. Try a wider date range'+(userLL()?', a bigger distance':'')+' or fewer filters.</p>';
+  if(!total) return '<p class="empty">Nothing matches '+label+(userLL()?' within '+S.near+(S.near==="1"?' mile':' miles')+' of '+esc(whereName()):'')+'. Try a wider date range'+(userLL()?', a bigger distance':'')+' or fewer filters.</p>';
   if(total>shown) html+='<p style="text-align:center;margin:18px 0"><button type="button" class="btn" data-more="1">Show more ('+(total-shown)+' more)</button></p>';
   return html;
 }
@@ -659,7 +719,7 @@ function renderSearch(){
   var hidden=0;
   if(userLL()){var keep=S.pc;S.pc="";EVENTS.forEach(function(ev){if(matches(ev)&&nextOn(ev))hidden++;});S.pc=keep;hidden-=res.length;}
   res.sort(function(a,b){return b.sc-a.sc||a.d-b.d||a.ev.title.localeCompare(b.ev.title)});
-  var q='“'+esc(S.q)+'”', pcNote=hidden>0?'<p class="snote">'+hidden+' more '+(hidden===1?'match is':'matches are')+' further than '+esc(S.near)+(S.near==="1"?' mile':' miles')+' from '+esc(S.pc.toUpperCase())+'. <button type="button" class="linkbtn" data-clearpc="1">Show all areas</button></p>':'';
+  var q='“'+esc(S.q)+'”', pcNote=hidden>0?'<p class="snote">'+hidden+' more '+(hidden===1?'match is':'matches are')+' further than '+esc(S.near)+(S.near==="1"?' mile':' miles')+' from '+esc(whereName())+'. <button type="button" class="linkbtn" data-clearpc="1">Show all areas</button></p>':'';
   if(!res.length) return '<div class="empty"><p><b>No activities found for '+q+' '+esc(whenLabel())+'.</b></p><p>Try a wider date range, one word (for example the group name or the town), or check the spelling.</p>'+pcNote+
     '<p><button type="button" class="btn ghost small" data-clearq="1">Clear search</button></p>'+
     '<p class="note">Know an activity that\'s missing? Email <a href="mailto:hello@communitypages.org.uk">hello@communitypages.org.uk</a> or <a href="/add/">add an event</a>.</p></div>';
