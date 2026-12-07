@@ -2,22 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#15302B"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://unpkg.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://communitypages.org.uk https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Map of venues – Community Pages</title>
 <meta name="description" content="Map of the community centres, libraries and other venues across Greater Manchester with activities £5 and under on Community Pages.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--teal:#1b6b5f;--teal-d:#124c43;--cream:#f8f5ee;--yellow:#f2c14e;--ink:#17312c;--muted:#5a6b67;--line:#dcd6c8}
+:root{--teal:#1C6B61;--teal-d:#15302B;--cream:#F3F5EF;--yellow:#F2C230;--ink:#15302B;--muted:#56706A;--line:#D6DED5;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--cream);font-size:17px;line-height:1.45}
 a{color:var(--teal)}
-header{background:var(--teal);color:#fff;padding:18px 20px 16px}
+header{background:transparent;color:var(--ink);padding:24px 20px 4px}
 header .wrap,main{max-width:1100px;margin:0 auto}
-header a.home{color:#fff;text-decoration:none;font-weight:700;font-size:1rem;opacity:.9}
-h1{margin:6px 0 4px;font-size:1.9rem;line-height:1.15}
-header p{margin:0;opacity:.92}
+header a.home{color:var(--teal);text-decoration:none;font-weight:700;font-size:1rem;opacity:.9}
+h1{margin:6px 0 6px;font:800 clamp(30px,6vw,42px)/1.1 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
+header p{margin:0}
 main{padding:16px 20px 40px}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -25,9 +25,9 @@ main{padding:16px 20px 40px}
 .chip[aria-pressed="true"]{background:var(--teal);color:#fff}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .pc{display:flex;gap:6px;margin-left:auto}
-.pc input{font:inherit;padding:7px 10px;border:2px solid var(--line);border-radius:8px;width:150px;text-transform:uppercase}
+.pc input{font:inherit;padding:7px 12px;border:1.5px solid var(--line);border-radius:999px;width:160px;background:#fff}
 .pc #findme{background:var(--teal);color:#fff}
-.pc button{font:inherit;font-weight:700;background:var(--yellow);border:0;border-radius:8px;padding:7px 14px;cursor:pointer;color:var(--ink)}
+.pc button{font:inherit;font-weight:700;background:var(--teal);border:0;border-radius:999px;padding:7px 16px;cursor:pointer;color:#fff}
 #status{color:var(--muted);font-size:.95rem;margin:0 0 8px}
 #map{position:relative;z-index:0;height:62vh;min-height:380px;border-radius:12px;border:1px solid var(--line);background:#e8e4da}
 .leaflet-popup-content{font-family:inherit;font-size:15px;line-height:1.4;margin:12px 14px}
@@ -43,7 +43,7 @@ h2{font-size:1.3rem;margin:26px 0 8px}
 .list li button:hover{text-decoration:underline}
 .list .meta{color:var(--muted);font-size:.92rem}
 .note{color:var(--muted);font-size:.92rem}
-@media (max-width:640px){.pc{margin-left:0;width:100%}.pc input{flex:1}h1{font-size:1.5rem}}
+@media (max-width:640px){.pc{margin-left:0;width:100%}.pc input{flex:1}h1{font-size:28px}}
 @media print{#map,.controls{display:none}header{background:none;color:var(--ink)}}
 </style>
 <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||!/^https?:$/.test(a.protocol))return;if(a.hostname.replace(/^www\./,'')===location.hostname.replace(/^www\./,''))return;a.target='_blank';a.rel='noopener';},true);</script></head>

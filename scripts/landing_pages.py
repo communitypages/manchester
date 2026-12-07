@@ -196,7 +196,7 @@ def page(path, title, desc, h1, intro, body, nav, crumb, today):
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
 <meta name="robots" content="index,follow">
-<meta name="theme-color" content="#1C6B61">
+<meta name="theme-color" content="#15302B">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Community Pages">
 <meta property="og:title" content="{e(title)}">
@@ -266,7 +266,7 @@ def app_page(folder, path, title, desc, h1, intro, body, only, today):
 <meta name="robots" content="index,follow">
 {csp.group(0) if csp else ''}
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#1C6B61">
+<meta name="theme-color" content="#15302B">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Community Pages">
 <meta property="og:title" content="{e(title)}">
