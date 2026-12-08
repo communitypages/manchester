@@ -49,7 +49,7 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 <div class="no-print"><p class="small"><a href="/posters/">All posters</a></p>
 <h1>Manchester Young Lives</h1><p>A free poster and picture, made automatically from Community Pages and updated every day.</p>
 <p><button class="btn" type="button" id="print-poster">Print the poster</button><a class="btn" href="#calendar">Printable calendar</a><a class="btn y" href="#social">Social media posts</a></p>
-<p class="lab">Find them online</p><p></p><p>Email: info@manchesteryounglives.org.uk · Phone: 0161 437 5923</p>
+<p class="lab">Find them online</p><p><a class="btn" href="http://www.manchesteryounglives.org.uk" rel="noopener" target="_blank">Website</a></p><p>Email: info@manchesteryounglives.org.uk · Phone: 0161 437 5923</p>
 <p class="small">Something wrong or missing? Email hello@communitypages.org.uk and we'll fix it.</p>
 <p class="lab">A4 poster</p></div>
 <div class="no-print picker"><p class="lab" style="margin-top:8px">Dates to show on the poster and posts</p>
@@ -58,7 +58,7 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 <div class="poster" style="--fs:clamp(11px,1.8vw,16px);--pfs:14pt">
 <div class="ph"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32.0" cy="9.0" r="5.2" fill="#E3B52C"/><circle cx="45.5" cy="13.4" r="5.2" fill="#E3B52C"/><circle cx="53.9" cy="24.9" r="5.2" fill="#E3B52C"/><circle cx="53.9" cy="39.1" r="5.2" fill="#E3B52C"/><circle cx="45.5" cy="50.6" r="5.2" fill="#E3B52C"/><circle cx="32.0" cy="55.0" r="5.2" fill="#E3B52C"/><circle cx="18.5" cy="50.6" r="5.2" fill="#E3B52C"/><circle cx="10.1" cy="39.1" r="5.2" fill="#E3B52C"/><circle cx="10.1" cy="24.9" r="5.2" fill="#E3B52C"/><circle cx="18.5" cy="13.4" r="5.2" fill="#E3B52C"/></svg><div><h2>Manchester Young Lives</h2><p>Everyone welcome</p></div></div>
 <div class="days one"><div class="day"><h3>Mondays</h3><div class="ev"><span class="t">15:30</span><span><b>Higher Blackley Play Sessions (ages 6–13)</b><span class="v">St Paul&#x27;s C of E Church, M9</span></span><span class="c">Free</span></div></div><div class="day"><h3>Coming up</h3><div class="ev w"><span class="t">Wed 9 Dec</span><span><b>MYL Wythenshawe Post 16 Open Day (ages 16–24 with EHCP)</b><span class="v">The Addy Young People&#x27;s Centre, M22</span></span><span class="c">Free</span></div></div></div>
-<div class="pf"><span>Not yet confirmed by the group</span><span>0161 437 5923</span></div>
+<div class="pf"><span>Not yet confirmed by the group</span><span>manchesteryounglives.org.uk  ·  0161 437 5923</span></div>
 </div>
 <div class="no-print"><h2 class="lab" id="calendar">Printable calendar</h2>
 <p class="small">This month and next, with every session on its day. Prints on A4 landscape.</p>
@@ -85,7 +85,7 @@ Wed 9 Dec: MYL Wythenshawe Post 16 Open Day (ages 16–24 with EHCP) 10:00
 
 Everyone welcome! More free and low-cost activities near you: communitypages.org.uk</textarea>
 <p><button class="btn y" type="button" id="copy">Copy the text</button> <span class="small" id="copied" aria-live="polite"></span></p></div>
-<script type="application/json" id="pic-data">{"kind": "group", "name": "Manchester Young Lives", "headline": "What's on at Manchester Young Lives", "base": "", "where": "", "items": [["Mon", "Higher Blackley Play Sessions (ages 6–13)", "15:30"], ["9 Dec", "MYL Wythenshawe Post 16 Open Day (ages 16–24 with EHCP)", "10:00"]], "web": "0161 437 5923", "many": true, "events": [{"t": "MYL Wythenshawe Post 16 Open Day (ages 16–24 with EHCP)", "s": "10:00", "c": "Free", "p": "The Addy Young People's Centre, M22", "d": "2026-12-09", "ed": null, "r": null}, {"t": "Higher Blackley Play Sessions (ages 6–13)", "s": "15:30", "c": "Free", "p": "St Paul's C of E Church, M9", "d": "2026-11-23", "ed": null, "r": {"freq": "weekly", "byday": ["MO"]}}]}</script>
+<script type="application/json" id="pic-data">{"kind": "group", "name": "Manchester Young Lives", "headline": "What's on at Manchester Young Lives", "base": "", "where": "", "items": [["Mon", "Higher Blackley Play Sessions (ages 6–13)", "15:30"], ["9 Dec", "MYL Wythenshawe Post 16 Open Day (ages 16–24 with EHCP)", "10:00"]], "web": "manchesteryounglives.org.uk  ·  0161 437 5923", "many": true, "events": [{"t": "MYL Wythenshawe Post 16 Open Day (ages 16–24 with EHCP)", "s": "10:00", "c": "Free", "p": "The Addy Young People's Centre, M22", "d": "2026-12-09", "ed": null, "r": null}, {"t": "Higher Blackley Play Sessions (ages 6–13)", "s": "15:30", "c": "Free", "p": "St Paul's C of E Church, M9", "d": "2026-11-23", "ed": null, "r": {"freq": "weekly", "byday": ["MO"]}}]}</script>
 </main><script>{
 const D=JSON.parse(document.getElementById('pic-data')?.textContent||'null');
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.print=b.dataset.p;window.print()}));
