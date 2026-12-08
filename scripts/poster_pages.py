@@ -122,7 +122,22 @@ GROUP_NAMES = {
     'sarelles at benchill community centre': 'Sarelles',
     'upward frog at benchill community centre': 'Upward Frog',
     'one manchester – a warmer winter together': 'One Manchester',
+    'the place in fallowfield': 'The Place at Platt Lane',
 }
+# Venues used as a group name when the calendar has no organiser: venue -> group it belongs with
+GROUP_NAMES.update({
+    'the place at platt lane (fallowfield library)': 'The Place at Platt Lane',
+    'the monastery manchester': 'The Monastery',
+    'coppice library & wellbeing centre': 'BlueSCI Coppice',
+    'station south cycle cafe': 'Station South CIC',
+    'niamos': 'NIAMOS Radical Arts Centre',
+    'loaves and fishes': 'Salford Loaves and Fishes',
+    "st margaret's centre and playing fields": "St Margaret's Centre",
+    'trinity house community resource centre': 'Trinity House',
+    'levenshulme inspire community hub': 'Levenshulme Inspire',
+    'the vale': 'Global Grooves at The Vale',
+})
+VENUE_NAMES = {}
 _SMALL = {'a', 'an', 'and', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'with', 'x'}
 
 
@@ -634,6 +649,16 @@ def build(folder, items, today):
             name = group_name(ev['org'])
             groups.setdefault(name, []).append((ev, nd))
             raw.setdefault(name, set()).add(ev['org'].strip().lower())
+    # no organiser in the calendar: put it with a group of the same name if there is one,
+    # otherwise give the venue its own page ("St John's Church, M28"), so every listing has a poster
+    known = {re.sub(r'^the ', '', g.lower()): g for g in groups}
+    for ev, nd in items:
+        if ev.get('org') or not (ev.get('venue') or '').strip(): continue
+        v = (ev.get('venue') or '').split(',')[0].strip()
+        k = re.sub(r'^the ', '', GROUP_NAMES.get(v.lower(), v).lower())
+        name = known.get(k) or group_name(VENUE_NAMES.get(v.lower(), place(ev)))
+        groups.setdefault(name, []).append((ev, nd))
+        raw.setdefault(name, set()).add(v.lower())
     used = set()
     n_ok = 0
     for org in sorted(groups, key=str.lower):
