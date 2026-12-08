@@ -5,7 +5,7 @@
 Each page has an A4 poster (Print button) and a square picture for Facebook/Instagram (screenshot it).
 Rebuilt every day by build_site.py. Pages are hidden from search engines and the menu while being tested.
 """
-import os, re, csv, html as H, datetime as dt
+import os, re, csv, json, html as H, datetime as dt
 from search_info import COST_TEXT, DAYS, DAYNAME, occurs, time_text, rule_text
 from landing_pages import BOROUGHS, slug, topnav
 
@@ -133,6 +133,13 @@ def size_vars(n):
     return '--fs:clamp(8px,1.05vw,11px);--pfs:9pt'
 
 
+def square_html(h1, square_items):
+    return f'''<div class="no-print"><p class="lab" id="square">Square picture for Facebook and Instagram</p>
+<p class="small">Take a screenshot of the square below and post it.</p>
+<div class="sq"><h2>{E(h1)}</h2><ul>{''.join(f'<li><span>{E(a)}</span>{E(b)}</li>' for a, b in spread(square_items)[:SQUARE_MAX])}</ul>
+<div class="f"><svg viewBox="0 0 64 64" aria-hidden="true">{RING}</svg>More at communitypages.org.uk</div></div></div>'''
+
+
 def spread(items):
     """For the square picture: one activity per day first, so it shows the whole week, then the rest."""
     seen, first, rest = set(), [], []
@@ -141,19 +148,125 @@ def spread(items):
     return first + rest
 
 
-def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col, long=False, contact=None):
+CAL_MAX = 5   # activities shown in one day box of the printable calendar
+
+
+def month_calendar(evs, first):
+    """A printable month grid (Monday first) with each day's activities: '10:00 Keep Fit'."""
+    import calendar
+    weeks = calendar.Calendar(0).monthdatescalendar(first.year, first.month)
+    cells = ''
+    for wk in weeks:
+        for d in wk:
+            if d.month != first.month:
+                cells += '<div class="cd out"></div>'; continue
+            on = sorted((ev for ev in evs if occurs(ev, d)), key=lambda ev: (ev.get('start') or '', ev['title']))
+            lines = ''.join(f'<li><b>{E(time_text(ev).split("–")[0])}</b> {E(short_title(ev))}</li>' for ev in on[:CAL_MAX])
+            if len(on) > CAL_MAX: lines += f'<li class="more">+{len(on) - CAL_MAX} more</li>'
+            cells += f'<div class="cd"><span class="dn">{d.day}</span><ul>{lines}</ul></div>'
+    head = ''.join(f'<div class="dh">{DAYNAME[c][:3]}</div>' for c in DAYS)
+    return f'<div class="grid">{head}{cells}</div>'
+
+
+def post_text(org, regular, oneoff, where):
+    """Ready-to-copy text for a Facebook / Instagram post."""
+    lines = [f"What's on at {org} 👇", '']
+    for code in DAYS:
+        day = sorted((ev for ev in regular if code in (ev['rule'].get('byday') or [])), key=lambda ev: ev.get('start') or '')
+        if day:
+            lines.append(f"{DAYNAME[code]}s: " + ', '.join(f"{short_title(ev)} {time_text(ev).split('–')[0]}" for ev in day))
+    if oneoff:
+        lines += ['', 'Coming up:'] + [f"{nd.strftime('%a %-d %b')}: {short_title(ev)} {time_text(ev).split('–')[0]}" for ev, nd in oneoff[:6]]
+    lines.append('')
+    if where: lines.append(f'📍 {where}')
+    lines.append('Everyone welcome! More free and low-cost activities near you: communitypages.org.uk')
+    return '\n'.join(lines)
+
+
+GROUP_STYLE = '''.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.cal{background:#fff;color:#15302B;width:100%;max-width:1123px;box-shadow:0 10px 30px rgba(0,0,0,.15);margin-bottom:22px}
+.cal .ph{padding:2.2% 3%}.cal .ph svg{width:6%}.cal .ph h2{font-size:clamp(18px,3vw,30px)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:2% 2.5% 1.5%;font-size:clamp(7px,1vw,11px);line-height:1.25}
+.dh{font-weight:700;color:#1C6B61;text-align:center;padding:2px 0;border-bottom:2px solid #E3B52C}
+.cd{border:1px solid #D6DED5;min-height:7.4em;padding:3px 4px;overflow:hidden}.cd.out{background:#F3F5EF;border-color:#F3F5EF}
+.cd .dn{font-weight:700;font-size:1.25em;color:#1C6B61}.cd ul{list-style:none;margin:2px 0 0;padding:0}.cd li{margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cd .more{color:#56706A;font-style:italic}
+textarea.post{font-family:inherit;font-size:15px;line-height:1.5;width:100%;max-width:640px;min-height:220px;padding:12px;border:2px solid #D6DED5;border-radius:12px}
+canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10px 30px rgba(0,0,0,.15);margin:6px 0 10px}
+.pics{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}.pics>div{flex:1 1 260px;max-width:440px}
+@page cal{size:A4 landscape;margin:0}
+@media print{body[data-print=cal] .poster,body[data-print=poster] .cal{display:none!important}
+.cal{page:cal;width:297mm;max-width:none;box-shadow:none;margin:0;break-after:page}.cal:last-of-type{break-after:auto}
+.cal{height:209mm;overflow:hidden}.grid{font-size:7.5pt;padding:4mm 6mm 3mm}.cd{min-height:0;height:24mm}.cal .ph{padding:5mm 8mm}}'''
+
+
+def group_extras(org, regular, oneoff, evs, today, where, contact):
+    """The extra parts of a group's page: two printable month calendars and the social media section."""
+    m1 = today.replace(day=1)
+    m2 = (m1 + dt.timedelta(days=32)).replace(day=1)
+    allev = [e for e, _ in evs]
+    cals = ''.join(f'''<div class="cal"><div class="ph"><svg viewBox="0 0 64 64" aria-hidden="true">{RING}</svg>
+<div><h2>{E(org)} · {m.strftime('%B %Y')}</h2><p>{E(where + ' · ' if where else '')}Everyone welcome · communitypages.org.uk</p></div></div>
+{month_calendar(allev, m)}</div>''' for m in (m1, m2))
+    text = post_text(org, regular, oneoff, where)
+    sq = [(DAYNAME[c][:3], short_title(ev), time_text(ev).split('–')[0]) for c in DAYS
+          for ev in sorted((e for e in regular if c in (e['rule'].get('byday') or [])), key=lambda e: e.get('start') or '')]
+    sq = [x for i, x in enumerate(sq) if x[0] not in {y[0] for y in sq[:i]}] + [x for i, x in enumerate(sq) if x[0] in {y[0] for y in sq[:i]}]
+    sq += [(nd.strftime('%-d %b'), short_title(ev), time_text(ev).split('–')[0]) for ev, nd in oneoff]
+    data = json.dumps({'name': org, 'where': where, 'items': sq[:SQUARE_MAX], 'web': poster_contact(contact)}, ensure_ascii=False).replace('<', '\\u003c')
+    return f'''<div class="no-print"><h2 class="lab" id="calendar">Printable calendar</h2>
+<p class="small">This month and next, with every session on its day. Prints on A4 landscape.</p>
+<p><button class="btn" type="button" data-p="cal">Print the calendars</button></p></div>
+{cals}
+<div class="no-print"><h2 class="lab" id="social">Social media posts</h2>
+<div class="pics">
+<div><p><b>Square post</b> (Facebook, Instagram)</p><canvas class="pic" id="sq" width="1080" height="1080" aria-label="Square picture of this group's activities"></canvas>
+<a class="btn" id="sq-dl" download="{E(slug(org))}-square.png" href="#">Download picture</a></div>
+<div><p><b>Story</b> (Instagram, Facebook, WhatsApp status)</p><canvas class="pic" id="st" width="1080" height="1920" style="max-width:250px" aria-label="Tall story picture of this group's activities"></canvas>
+<a class="btn" id="st-dl" download="{E(slug(org))}-story.png" href="#">Download story</a></div>
+</div>
+<p><b>Text to go with it</b></p>
+<textarea class="post" id="post" readonly>{E(text)}</textarea>
+<p><button class="btn y" type="button" id="copy">Copy the text</button> <span class="small" id="copied" aria-live="polite"></span></p></div>
+<script type="application/json" id="pic-data">{data}</script>'''
+
+
+PIC_JS = r'''<script>{
+const D=JSON.parse(document.getElementById('pic-data')?.textContent||'null');
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.print=b.dataset.p;window.print()}));
+const pb=document.getElementById('print-poster');if(pb)pb.onclick=()=>{document.body.dataset.print='poster';window.print()};
+const c=document.getElementById('copy');if(c)c.onclick=async()=>{const t=document.getElementById('post');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}document.getElementById('copied').textContent='Copied'};
+function wrap(x,t,w){const out=[];let line='';for(const word of t.split(' ')){const s=line?line+' '+word:word;if(x.measureText(s).width>w&&line){out.push(line);line=word}else line=s}if(line)out.push(line);return out}
+function ring(x,cx,cy,r,dot){x.fillStyle='#E3B52C';for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2;x.beginPath();x.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),dot,0,7);x.fill()}}
+function draw(id,H){const cv=document.getElementById(id);if(!cv||!D)return;const x=cv.getContext('2d'),W=1080,P=90,F='"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif',T='"Bricolage Grotesque","Segoe UI",system-ui,sans-serif';
+x.fillStyle='#1C6B61';x.fillRect(0,0,W,H);ring(x,W-150,150,52,13);
+let y=H>W?260:150;x.fillStyle='#fff';x.font='800 '+(H>W?96:84)+'px '+T;
+for(const l of wrap(x,D.name,W-P*2-(H>W?0:150)).slice(0,3)){x.fillText(l,P,y+40);y+=(H>W?104:92)}
+if(D.where){x.font='400 36px '+F;x.fillStyle='#E4EDE8';x.fillText(wrap(x,D.where,W-P*2)[0],P,y+30);y+=60}
+y+=H>W?80:40;const rows=D.items.slice(0,H>W?8:6),rh=(H-y-(H>W?300:190))/Math.max(rows.length,1),fs=H>W?Math.min(48,rh*.3):40;
+for(const [d,t,tm] of rows){x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=2;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();
+const story=H>W,tl=story?t:t+(tm&&tm!=='all day'?'  ·  '+tm:''),mw=W-P*2-170;
+x.fillStyle='#E3B52C';x.font='700 '+fs+'px '+F;x.fillText(d,P,y+rh*(story?.45:.62));x.fillStyle='#fff';x.font='400 '+fs+'px '+F;
+let w=wrap(x,tl,mw),tx=w[0];if(w.length>1){while(x.measureText(tx+'…').width>mw)tx=tx.slice(0,-1);tx=tx.replace(/[\s–-]+$/,'')+'…'}
+x.fillText(tx,P+170,y+rh*(story?.45:.62));
+if(story&&tm&&tm!=='all day'){x.fillStyle='#E4EDE8';x.font='400 '+Math.round(fs*.8)+'px '+F;x.fillText(tm,P+170,y+rh*.8)}y+=rh}
+x.fillStyle='#E3B52C';x.fillRect(0,H-150,W,150);x.fillStyle='#2A1F00';x.font='700 40px '+F;x.fillText(D.web||'communitypages.org.uk',P,H-62);
+const dl=document.getElementById(id+'-dl');if(dl)dl.href=cv.toDataURL('image/png')}
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{draw('sq',1080);draw('st',1920)});
+}</script>'''
+
+
+def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col, long=False, contact=None, extras=''):
     return f'''<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{E(h1)} – poster | Community Pages</title><meta name="robots" content="noindex,follow">
+<title>{E(h1)} – {'poster, calendar and posts' if extras else 'poster'} | Community Pages</title><meta name="robots" content="noindex,follow">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
-<style>{STYLE}</style></head>
+<style>{STYLE}{GROUP_STYLE if extras else ''}</style></head>
 <body>{nav}
 <main class="wrap">
 <div class="no-print"><p class="small"><a href="/posters/">All posters</a></p>
 <h1>{E(h1)}</h1><p>A free poster and picture, made automatically from Community Pages and updated every day.</p>
-<p><button class="btn" type="button" onclick="window.print()">Print the poster</button>
-<a class="btn y" href="#square">Picture for Facebook</a></p>
+<p>{('<button class="btn" type="button" id="print-poster">Print the poster</button><a class="btn" href="#calendar">Printable calendar</a><a class="btn y" href="#social">Social media posts</a>') if extras else ('<button class="btn" type="button" onclick="window.print()">Print the poster</button><a class="btn y" href="#square">Picture for Facebook</a>')}</p>
 {online_links(contact)}
 <p class="small">Something wrong or missing? Email hello@communitypages.org.uk and we'll fix it.</p>
 <p class="lab">A4 poster</p></div>
@@ -162,11 +275,8 @@ def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col,
 <div class="days{' one' if single_col else ''}">{''.join(day_blocks)}</div>
 <div class="pf"><span>{E(foot_left)}</span><span>{E(poster_contact(contact)) or 'communitypages.org.uk'}</span></div>
 </div>
-<div class="no-print"><p class="lab" id="square">Square picture for Facebook and Instagram</p>
-<p class="small">Take a screenshot of the square below and post it.</p>
-<div class="sq"><h2>{E(h1)}</h2><ul>{''.join(f'<li><span>{E(a)}</span>{E(b)}</li>' for a, b in spread(square_items)[:SQUARE_MAX])}</ul>
-<div class="f"><svg viewBox="0 0 64 64" aria-hidden="true">{RING}</svg>More at communitypages.org.uk</div></div></div>
-</main></body></html>
+{extras or square_html(h1, square_items)}
+</main>{PIC_JS if extras else ''}</body></html>
 '''
 
 
@@ -237,7 +347,8 @@ def build(folder, items, today):
             square += [(nd.strftime('%-d %b'), short_title(ev)) for ev, nd in oneoff]
         where = '' if many else next(iter(venues))
         sub = (where + ' · ' if where else '') + 'Everyone welcome'
-        save(f'group/{s}', page(nav, f'/posters/group/{s}/', org, sub, blocks, n, checked_line([e for e, _ in evs]), square, n <= 12, contact=directory.get(org.lower())))
+        save(f'group/{s}', page(nav, f'/posters/group/{s}/', org, sub, blocks, n, checked_line([e for e, _ in evs]), square, n <= 12, contact=directory.get(org.lower()),
+                                extras=group_extras(org, regular, oneoff, evs, today, where, directory.get(org.lower()))))
         links_g.append(f'<a href="/posters/group/{s}/" data-n="{E(org.lower())}">{E(org)}</a>')
 
     index = f'''<!doctype html>
