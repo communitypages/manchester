@@ -111,13 +111,13 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 <p><b>Text to go with it</b></p>
 <textarea class="post" id="post">What&#x27;s on at Atherton Central Methodist Church, M46 👇
 
-Thursdays: Techmates 10:00, Coffee Morning 10:00, Low Impact Strength &amp; Balance 13:00
+Thursdays: Coffee Morning 10:00, Techmates 10:00, Low Impact Strength &amp; Balance 13:00
 
 📍 Atherton Central Methodist Church, M46
 Everyone welcome!
 Find more activities near you on communitypages.org.uk</textarea>
 <p><button class="btn y" type="button" id="copy">Copy the text</button> <span class="small" id="copied" aria-live="polite"></span></p></div>
-<script type="application/json" id="pic-data">{"kind": "group", "name": "Atherton Central Methodist Church, M46", "headline": "What's on at Atherton Central Methodist Church, M46", "base": "Atherton Central Methodist Church, M46", "where": "Atherton Central Methodist Church, M46", "items": [["Thu", "Techmates", "10:00"], ["Thu", "Coffee Morning", "10:00"], ["Thu", "Low Impact Strength & Balance", "13:00"]], "web": "communitypages.org.uk", "contactable": true, "many": false, "events": [{"t": "Techmates", "s": "10:00", "c": "Donation", "p": "Atherton Central Methodist Church, M46", "d": "2026-11-26", "ed": null, "r": {"freq": "monthly", "byday": ["TH"], "pos": [-1]}}, {"t": "Coffee Morning", "s": "10:00", "c": "Donation", "p": "Atherton Central Methodist Church, M46", "d": "2026-11-26", "ed": null, "r": {"freq": "monthly", "byday": ["TH"], "pos": [-1]}}, {"t": "Low Impact Strength & Balance", "s": "13:00", "c": "Donation", "p": "Atherton Central Methodist Church, M46", "d": "2026-11-26", "ed": null, "r": {"freq": "weekly", "byday": ["TH"]}}]}</script>
+<script type="application/json" id="pic-data">{"kind": "group", "name": "Atherton Central Methodist Church, M46", "headline": "What's on at Atherton Central Methodist Church, M46", "base": "Atherton Central Methodist Church, M46", "where": "Atherton Central Methodist Church, M46", "items": [["Thu", "Coffee Morning", "10:00"], ["Thu", "Techmates", "10:00"], ["Thu", "Low Impact Strength & Balance", "13:00"]], "web": "communitypages.org.uk", "contactable": true, "many": false, "events": [{"t": "Low Impact Strength & Balance", "s": "13:00", "c": "Donation", "p": "Atherton Central Methodist Church, M46", "d": "2026-11-26", "ed": null, "r": {"freq": "weekly", "byday": ["TH"]}}, {"t": "Coffee Morning", "s": "10:00", "c": "Donation", "p": "Atherton Central Methodist Church, M46", "d": "2026-11-26", "ed": null, "r": {"freq": "monthly", "byday": ["TH"], "pos": [-1]}}, {"t": "Techmates", "s": "10:00", "c": "Donation", "p": "Atherton Central Methodist Church, M46", "d": "2026-11-26", "ed": null, "r": {"freq": "monthly", "byday": ["TH"], "pos": [-1]}}]}</script>
 </main><script>{
 const D=JSON.parse(document.getElementById('pic-data')?.textContent||'null');
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.print=b.dataset.p;window.print()}));
