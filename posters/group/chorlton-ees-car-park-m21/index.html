@@ -37,6 +37,8 @@ input[type=file]{font:16px/1.2 "Atkinson Hyperlegible","Segoe UI",system-ui,sans
 .contacts{display:grid;gap:6px;max-width:560px;margin-bottom:8px}.cr{display:grid;grid-template-columns:8.5em 1fr;gap:8px;align-items:center}
 .cr label{font-weight:700}.cr input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;accent-color:#1C6B61}
 .cr input[type=color]{width:64px;height:40px;border:2px solid #D6DED5;border-radius:10px;padding:2px;background:#fff}
+.own select,.own input[type=time],.own input[type=date]{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #D6DED5;border-radius:10px;background:#fff;max-width:100%}.cr[hidden]{display:none}
+.own-list{list-style:none;padding:0;margin:0 0 12px;max-width:560px}.own-list li{padding:8px 0;border-bottom:1px solid #D6DED5}.own-list .btn{margin-left:6px}
 .ph img.logo{width:13%;flex:none;max-height:9em;object-fit:contain;background:#fff;border-radius:8px;padding:1%}.cal .ph img.logo{width:6%}
 .cr input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #D6DED5;border-radius:10px;width:100%}
 .dates label{margin-right:12px;font-weight:700}.dates input{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #D6DED5;border-radius:10px}
@@ -82,7 +84,20 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 <div class="cr"><label for="logo">Logo</label><input type="file" id="logo" accept="image/*"></div>
 <div class="cr"><label for="c1">Main colour</label><input type="color" id="c1" value="#1C6B61"></div>
 <div class="cr"><label for="c2">Second colour</label><input type="color" id="c2" value="#E3B52C"></div>
-</div><p><button class="btn sm" type="button" id="brand-reset">Back to Community Pages colours</button></p></div>
+</div><p><button class="btn sm" type="button" id="brand-reset">Back to Community Pages colours</button></p>
+<h2 class="lab" id="step-own">Add your own activities <span class="small">(optional)</span></h2>
+<p class="small">Add anything that isn&#8217;t listed, including activities over £5. They go on your poster, calendars and social media posts only. They&#8217;re saved on this device and aren&#8217;t added to the Community Pages website.</p>
+<div class="contacts own">
+<div class="cr"><label for="own-t">Activity</label><input type="text" id="own-t" placeholder="e.g. Pilates class" maxlength="60"></div>
+<div class="cr"><label for="own-f">How often</label><select id="own-f"><option value="weekly">Every week</option><option value="once">One date</option></select></div>
+<div class="cr" id="own-day-row"><label for="own-day">Day</label><select id="own-day"><option value="MO">Monday</option><option value="TU">Tuesday</option><option value="WE">Wednesday</option><option value="TH">Thursday</option><option value="FR">Friday</option><option value="SA">Saturday</option><option value="SU">Sunday</option></select></div>
+<div class="cr" id="own-date-row" hidden><label for="own-date">Date</label><input type="date" id="own-date"></div>
+<div class="cr"><label for="own-s">Start time</label><input type="time" id="own-s"></div>
+<div class="cr"><label for="own-c">Price</label><input type="text" id="own-c" placeholder="e.g. £8, Free" maxlength="20"></div>
+<div class="cr"><label for="own-p">Where</label><input type="text" id="own-p" placeholder="Leave blank if it's at your usual place" maxlength="60"></div>
+</div>
+<p><button class="btn sm" type="button" id="own-add">Add to my poster</button> <span class="small" id="own-msg" aria-live="polite"></span></p>
+<ul class="own-list" id="own-list"></ul></div>
 <div class="poster" style="--fs:clamp(14px,2.8vw,26px);--pfs:22pt;--qw:26%;--qf:1.25">
 <div class="ph"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32.0" cy="9.0" r="5.2" fill="#E3B52C"/><circle cx="45.5" cy="13.4" r="5.2" fill="#E3B52C"/><circle cx="53.9" cy="24.9" r="5.2" fill="#E3B52C"/><circle cx="53.9" cy="39.1" r="5.2" fill="#E3B52C"/><circle cx="45.5" cy="50.6" r="5.2" fill="#E3B52C"/><circle cx="32.0" cy="55.0" r="5.2" fill="#E3B52C"/><circle cx="18.5" cy="50.6" r="5.2" fill="#E3B52C"/><circle cx="10.1" cy="39.1" r="5.2" fill="#E3B52C"/><circle cx="10.1" cy="24.9" r="5.2" fill="#E3B52C"/><circle cx="18.5" cy="13.4" r="5.2" fill="#E3B52C"/></svg><div><h2>Chorlton Ees Car Park, M21</h2><p>Chorlton Ees car park, M21 · Everyone welcome</p></div></div>
 <div class="days one"><div class="day"><h3>Thursdays</h3><div class="ev"><span class="t">12:30</span><span><b>Walk From Home</b></span><span class="c">£5 and under</span></div></div></div>
@@ -230,7 +245,8 @@ let li=on.slice(0,5).map(e=>'<li><b>'+esc(e.s||'All day')+'</b> '+esc(e.t)+'</li
 cells+='<div class="cd"><span class="dn">'+d.getDate()+'</span><ul>'+li+'</ul></div>'}
 return '<div class="cal">'+h+'<div class="grid">'+DN.map(x=>'<div class="dh">'+x.slice(0,3)+'</div>').join('')+cells+'</div><p class="cf">Find more activities near you on communitypages.org.uk</p></div>'}
 function cals(a,b){if(!CL||!D||D.kind!=='group')return;let html='';for(let m=new Date(a.getFullYear(),a.getMonth(),1);m<=b;m=new Date(m.getFullYear(),m.getMonth()+1,1))html+=calMonth(m,a,b);CL.innerHTML=html}
-function show(a,b){if(!D)return;cals(a,b);const days=[];for(let d=a;d<=b;d=add(d,1))days.push(d);
+let LAST=null;
+function show(a,b){if(!D)return;LAST=[a,b];cals(a,b);const days=[];for(let d=a;d<=b;d=add(d,1))days.push(d);
 // repeating activities that run at least once in the chosen dates, shown by day of the week; one-offs listed by date
 const byDay=DY.map(()=>[]),seen=DY.map(()=>new Set()),once=[];
 for(const d of days){const wd=(d.getDay()+6)%7;for(const e of D.events){if(!occurs(e,d))continue;
@@ -251,8 +267,8 @@ SU.textContent=(D.base?D.base+' · ':'')+rt;
 D.items=first.concat(rest).slice(0,8);D.where=rt+(D.kind==='group'&&D.base?' · '+D.base:'');
 setBase(D.headline+', '+rt+' 👇\n\n'+(lines.join('\n')||'Nothing on for these dates.')+'\n\n'+(D.kind==='group'&&D.base?'📍 '+D.base+'\n':'')+'Everyone welcome!\nFind more activities near you on communitypages.org.uk');
 document.getElementById('from').value=iso(a);document.getElementById('to').value=iso(b);redraw()}
-function weekly(){if(CL)CL.innerHTML=CAL0;Object.assign(D,{items:orig.items,where:orig.where});DA.innerHTML=orig.days;DA.className=orig.one;PO.className=orig.cls;PO.setAttribute('style',orig.style);SU.textContent=orig.sub;setBase(orig.text);
-document.getElementById('from').value='';document.getElementById('to').value='';redraw()}
+function weekly(){LAST=null;if(CL)CL.innerHTML=CAL0;Object.assign(D,{items:orig.items,where:orig.where});DA.innerHTML=orig.days;DA.className=orig.one;PO.className=orig.cls;PO.setAttribute('style',orig.style);SU.textContent=orig.sub;setBase(orig.text);
+document.getElementById('from').value='';document.getElementById('to').value='';ownWeekly();redraw()}
 const today=new Date(),T0=new Date(today.getFullYear(),today.getMonth(),today.getDate());
 function pick(k){document.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.range===k));document.getElementById('range-msg').textContent='';
 if(k==='weekly')weekly();else if(k==='week')show(T0,add(T0,6));else if(k==='next')show(add(T0,7),add(T0,13));else if(k==='month')show(T0,new Date(T0.getFullYear(),T0.getMonth()+1,0))}
@@ -260,5 +276,35 @@ document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',
 ['from','to'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',()=>{const f=document.getElementById('from').value,t=document.getElementById('to').value,m=document.getElementById('range-msg');
 if(!f||!t)return;const a=parse(f),b=parse(t);if(b<a){m.textContent='The end date is before the start date.';return}if((b-a)/864e5>62){m.textContent='Please pick 2 months or less.';return}
 m.textContent='';document.querySelectorAll('[data-range]').forEach(x=>x.setAttribute('aria-pressed','false'));show(a,b)})});
-(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{applyContact();applyBrand();if(D&&D.kind==='area')pick('week');else redraw()});
+
+/* Group's own activities (any price): saved on this device only, shown on the poster, calendars and posts, never on the website */
+const OK='cp-own:'+location.pathname,BASEEV=D?D.events.slice():[];let OWN=[];
+try{OWN=JSON.parse(localStorage.getItem(OK)||'[]')||[]}catch(e){OWN=[]}
+const saveOwn=()=>{try{localStorage.setItem(OK,JSON.stringify(OWN))}catch(e){}};
+const ownEv=o=>({t:o.t,s:o.s||'',c:o.c||'',p:o.p||(D&&D.base)||'',d:o.d,r:o.r||null,own:1});
+function ownWeekly(){if(!D||D.kind!=='group'||!OWN.length)return;const T=iso(T0),es=OWN.map(ownEv);
+const days=()=>[...DA.querySelectorAll('.day')];
+es.filter(e=>e.r).forEach(e=>{const wd=DY.indexOf(e.r.byday[0]),name=DN[wd]+'s';let blk=days().find(b=>b.querySelector('h3')?.textContent===name);
+if(!blk){blk=document.createElement('div');blk.className='day';blk.innerHTML='<h3>'+name+'</h3>';const after=days().find(b=>{const i=DN.findIndex(n=>n+'s'===b.querySelector('h3')?.textContent);return i<0||i>wd});DA.insertBefore(blk,after||null)}
+blk.insertAdjacentHTML('beforeend',evRow(e.s||'All day',e))});
+const once=es.filter(e=>!e.r&&e.d>=T).sort((x,y)=>x.d.localeCompare(y.d));
+if(once.length){let blk=days().find(b=>b.querySelector('h3')?.textContent==='Coming up');if(!blk){blk=document.createElement('div');blk.className='day';blk.innerHTML='<h3>Coming up</h3>';DA.appendChild(blk)}
+once.forEach(e=>blk.insertAdjacentHTML('beforeend',evRow(fmt(parse(e.d),{weekday:'short',day:'numeric',month:'short'}),e,1)))}
+const p=DA.querySelector('p');if(p&&/Nothing is on/.test(p.textContent))p.remove();
+D.items=es.filter(e=>e.r).map(e=>[DN[DY.indexOf(e.r.byday[0])].slice(0,3),e.t,e.s]).concat(once.map(e=>[fmt(parse(e.d),{day:'numeric',month:'short'}),e.t,e.s])).concat(orig.items).slice(0,8);
+const L=es.filter(e=>e.r).map(e=>DN[DY.indexOf(e.r.byday[0])]+'s: '+e.t+(e.s?' '+e.s:'')).concat(once.map(e=>fmt(parse(e.d),{weekday:'short',day:'numeric',month:'short'})+': '+e.t+(e.s?' '+e.s:'')));
+const t=orig.text.split('\n');let i=t.findIndex(x=>x.startsWith('📍')||x.startsWith('Everyone welcome'));if(i<0)i=t.length;t.splice(i,0,...L,'');setBase(t.join('\n'));
+if(CL){const m=new Date(T0.getFullYear(),T0.getMonth(),1);cals(m,new Date(T0.getFullYear(),T0.getMonth()+2,0))}}
+function ownList(){const ul=document.getElementById('own-list');if(!ul)return;
+ul.innerHTML=OWN.map((o,i)=>'<li><b>'+esc(o.t)+'</b> · '+esc(o.r?'Every '+DN[DY.indexOf(o.r.byday[0])]:fmt(parse(o.d),{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+(o.s?' · '+esc(o.s):'')+(o.c?' · '+esc(o.c):'')+(o.p?' · '+esc(o.p):'')+' <button class="btn sm" type="button" data-own-del="'+i+'">Remove</button></li>').join('')}
+function ownApply(){if(!D)return;D.events=BASEEV.concat(OWN.map(ownEv));ownList();
+if(LAST)show(LAST[0],LAST[1]);else if(document.querySelector('[data-range=weekly]'))weekly();else show(T0,add(T0,6))}
+const OF=document.getElementById('own-f');if(OF)OF.addEventListener('change',()=>{const w=OF.value==='weekly';document.getElementById('own-day-row').hidden=!w;document.getElementById('own-date-row').hidden=w});
+const OA=document.getElementById('own-add');if(OA)OA.onclick=()=>{const g=id=>document.getElementById(id).value.trim(),m=document.getElementById('own-msg');
+const t=g('own-t');if(!t){m.textContent='Please type the activity name.';return}
+const o={t,s:g('own-s'),c:g('own-c'),p:g('own-p')};
+if(OF.value==='weekly'){o.r={freq:'weekly',byday:[g('own-day')]};o.d='2000-01-03'}else{const d=g('own-date');if(!d){m.textContent='Please pick the date.';return}o.d=d}
+OWN.push(o);saveOwn();m.textContent='Added.';['own-t','own-s','own-c','own-p','own-date'].forEach(id=>document.getElementById(id).value='');ownApply()};
+const OL=document.getElementById('own-list');if(OL)OL.addEventListener('click',ev=>{const b=ev.target.closest('[data-own-del]');if(!b)return;OWN.splice(+b.dataset.ownDel,1);saveOwn();ownApply()});
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{applyContact();applyBrand();if(D&&D.kind==='area')pick('week');else if(OWN.length)ownApply();else redraw()});
 }</script></body></html>
