@@ -15,7 +15,7 @@ h1{font:800 clamp(26px,5vw,36px)/1.1 "Bricolage Grotesque","Segoe UI",system-ui,
 .one{columns:1}.long{aspect-ratio:auto}.long .days{padding-bottom:4%}.day{break-inside:avoid;margin:0 0 .9em}
 .day h3{margin:0 0 .3em;font-size:1.15em;color:#1C6B61;border-bottom:2px solid #E3B52C;padding-bottom:.15em}
 .ev{display:grid;grid-template-columns:4.6em 1fr auto;gap:.5em;padding:.2em 0}.ev .t,.ev .c{font-weight:700;white-space:nowrap}
-.ev b{font-weight:700}.ev .v{display:block;color:#56706A}
+.ev.w{grid-template-columns:6.4em 1fr auto}.ev b{font-weight:700}.ev .v{display:block;color:#56706A}
 .pf{background:#E3B52C;color:#2A1F00;padding:2.5% 6%;display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;font-weight:700;font-size:clamp(9px,1.3vw,14px)}
 .sq{background:#1C6B61;color:#fff;width:100%;max-width:540px;aspect-ratio:1;padding:7%;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,.15)}
 .sq h2{margin:0;font:800 clamp(22px,5vw,38px)/1.05 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
@@ -57,7 +57,7 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 <p class="dates"><label>From <input type="date" id="from"></label> <label>To <input type="date" id="to"></label> <span class="small" id="range-msg" aria-live="polite"></span></p></div>
 <div class="poster" style="--fs:clamp(11px,1.8vw,16px);--pfs:14pt">
 <div class="ph"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32.0" cy="9.0" r="5.2" fill="#E3B52C"/><circle cx="45.5" cy="13.4" r="5.2" fill="#E3B52C"/><circle cx="53.9" cy="24.9" r="5.2" fill="#E3B52C"/><circle cx="53.9" cy="39.1" r="5.2" fill="#E3B52C"/><circle cx="45.5" cy="50.6" r="5.2" fill="#E3B52C"/><circle cx="32.0" cy="55.0" r="5.2" fill="#E3B52C"/><circle cx="18.5" cy="50.6" r="5.2" fill="#E3B52C"/><circle cx="10.1" cy="39.1" r="5.2" fill="#E3B52C"/><circle cx="10.1" cy="24.9" r="5.2" fill="#E3B52C"/><circle cx="18.5" cy="13.4" r="5.2" fill="#E3B52C"/></svg><div><h2>Manchester Histories</h2><p>Manchester Histories Hub, M2 · Everyone welcome</p></div></div>
-<div class="days one"><div class="day"><h3>Coming up</h3><div class="ev"><span class="t">Mon 14 Dec</span><span><b>Threads of a City: Manchester Tapestry stitching workshops – Central Library</b></span><span class="c">Free</span></div></div></div>
+<div class="days one"><div class="day"><h3>Coming up</h3><div class="ev w"><span class="t">Mon 14 Dec</span><span><b>Threads of a City: Manchester Tapestry stitching workshops – Central Library</b></span><span class="c">Free</span></div></div></div>
 <div class="pf"><span>Not yet confirmed by the group</span><span>eventbrite.co.uk/e/threads-of-a-city-central-library-stitching-sessions-tickets-1999372426750  ·  0161 234 1983</span></div>
 </div>
 <div class="no-print"><h2 class="lab" id="calendar">Printable calendar</h2>
@@ -121,17 +121,28 @@ const PO=document.querySelector('.poster'),DA=PO&&PO.querySelector('.days'),SU=P
 const orig=D&&{days:DA.innerHTML,sub:SU.textContent,text:TX.value,items:D.items,where:D.where,style:PO.getAttribute('style'),cls:PO.className,one:DA.className};
 function rangeText(a,b){const sm=a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear();
 return (+a===+b)?fmt(a,{weekday:'short',day:'numeric',month:'short'}):fmt(a,sm?{day:'numeric'}:{day:'numeric',month:'short'})+' – '+fmt(b,{day:'numeric',month:'short',year:'numeric'})}
+const DN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],ORD={1:'1st',2:'2nd',3:'3rd',4:'4th','-1':'last'};
+function note(r){if(!r)return'';if(r.freq==='monthly')return (r.pos||[1]).map(p=>ORD[p]||p).join(' and ')+' of the month';if((r.interval||1)>1)return 'every other week';return''}
+function evRow(time,e,w){return '<div class="ev'+(w?' w':'')+'"><span class="t">'+esc(time)+'</span><span><b>'+esc(e.t)+(note(e.r)?' ('+esc(note(e.r))+')':'')+'</b>'+(D.many?'<span class="v">'+esc(e.p)+'</span>':'')+'</span><span class="c">'+esc(e.c)+'</span></div>'}
 function show(a,b){if(!D)return;const days=[];for(let d=a;d<=b;d=add(d,1))days.push(d);
-let n=0,blocks='',items=[],first=[],lines=[];
-for(const d of days){const on=D.events.filter(e=>occurs(e,d)).sort((x,y)=>(x.s||'').localeCompare(y.s||'')||x.t.localeCompare(y.t));if(!on.length)continue;n+=on.length+1;
-blocks+='<div class="day"><h3>'+esc(fmt(d,{weekday:'long',day:'numeric',month:'long'}))+'</h3>'+on.map(e=>'<div class="ev"><span class="t">'+esc(e.s||'All day')+'</span><span><b>'+esc(e.t)+'</b>'+(D.many?'<span class="v">'+esc(e.p)+'</span>':'')+'</span><span class="c">'+esc(e.c)+'</span></div>').join('')+'</div>';
-const lab=fmt(d,{weekday:'short',day:'numeric'});on.forEach((e,i)=>(i?items:first).push([lab,D.kind==='area'?e.t+', '+e.p:e.t,e.s]));
-lines.push(fmt(d,{weekday:'short',day:'numeric',month:'short'})+': '+on.slice(0,8).map(e=>e.t+(e.s?' '+e.s:'')+(D.kind==='area'?' ('+e.p+')':'')).join(', ')+(on.length>8?' and more':''))}
+// repeating activities that run at least once in the chosen dates, shown by day of the week; one-offs listed by date
+const byDay=DY.map(()=>[]),seen=DY.map(()=>new Set()),once=[];
+for(const d of days){const wd=(d.getDay()+6)%7;for(const e of D.events){if(!occurs(e,d))continue;
+if(e.r){if(!seen[wd].has(e)){seen[wd].add(e);byDay[wd].push(e)}}else if(!once.some(x=>x[0]===e))once.push([e,d])}}
+let n=0,blocks='',first=[],rest=[],lines=[];
+byDay.forEach((list,wd)=>{if(!list.length)return;list.sort((x,y)=>(x.s||'').localeCompare(y.s||'')||x.t.localeCompare(y.t));n+=list.length+1;
+blocks+='<div class="day"><h3>'+DN[wd]+'s</h3>'+list.map(e=>evRow(e.s||'All day',e)).join('')+'</div>';
+list.forEach((e,i)=>(i?rest:first).push([DN[wd].slice(0,3),D.kind==='area'?e.t+', '+e.p:e.t,e.s]));
+lines.push(DN[wd]+'s: '+list.slice(0,8).map(e=>e.t+(e.s?' '+e.s:'')+(note(e.r)?' ('+note(e.r)+')':'')+(D.kind==='area'?' – '+e.p:'')).join(', ')+(list.length>8?' and more':''))});
+if(once.length){once.sort((x,y)=>x[1]-y[1]||(x[0].s||'').localeCompare(y[0].s||''));n+=once.length+1;
+blocks+='<div class="day"><h3>Coming up</h3>'+once.map(([e,d])=>evRow(fmt(d,{weekday:'short',day:'numeric',month:'short'}),e,1)).join('')+'</div>';
+once.forEach(([e,d])=>rest.push([fmt(d,{day:'numeric',month:'short'}),D.kind==='area'?e.t+', '+e.p:e.t,e.s]));
+lines.push('','Coming up:');once.slice(0,8).forEach(([e,d])=>lines.push(fmt(d,{weekday:'short',day:'numeric',month:'short'})+': '+e.t+(e.s?' '+e.s:'')+(D.kind==='area'?' – '+e.p:'')))}
 const rt=rangeText(a,b);
 DA.innerHTML=blocks||'<p>Nothing is on for these dates.</p>';DA.className='days'+(n<=12&&D.kind==='group'?' one':'');
 PO.className='poster'+(n>45||D.kind==='area'?' long':'');PO.setAttribute('style',sizeVars(Math.min(n,n>45?40:n)));
 SU.textContent=(D.base?D.base+' · ':'')+rt;
-D.items=first.concat(items).slice(0,8);D.where=rt+(D.kind==='group'&&D.base?' · '+D.base:'');
+D.items=first.concat(rest).slice(0,8);D.where=rt+(D.kind==='group'&&D.base?' · '+D.base:'');
 TX.value=D.headline+', '+rt+' 👇\n\n'+(lines.join('\n')||'Nothing on for these dates.')+'\n\n'+(D.kind==='group'&&D.base?'📍 '+D.base+'\n':'')+'Everyone welcome! More free and low-cost activities near you: communitypages.org.uk';
 document.getElementById('from').value=iso(a);document.getElementById('to').value=iso(b);redraw()}
 function weekly(){Object.assign(D,{items:orig.items,where:orig.where});DA.innerHTML=orig.days;DA.className=orig.one;PO.className=orig.cls;PO.setAttribute('style',orig.style);SU.textContent=orig.sub;TX.value=orig.text;
