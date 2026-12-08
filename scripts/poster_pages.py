@@ -659,6 +659,15 @@ def build(folder, items, today):
         name = known.get(k) or group_name(VENUE_NAMES.get(v.lower(), place(ev)))
         groups.setdefault(name, []).append((ev, nd))
         raw.setdefault(name, set()).add(v.lower())
+    # a group that is also a venue (e.g. NIAMOS, Zion Centre) also shows what other groups run there
+    keyof = lambda n: re.sub(r'^the ', '', re.sub(r'\s*\(.*?\)', '', n.lower())).strip()
+    byk = {keyof(g): g for g in groups}
+    for ev, nd in items:
+        if not ev.get('org'): continue
+        v = (ev.get('venue') or '').split(',')[0].strip()
+        g = byk.get(keyof(GROUP_NAMES.get(v.lower(), v)))
+        if g and g != group_name(ev['org']) and not any(e is ev for e, _ in groups[g]):
+            groups[g].append((ev, nd))
     used = set()
     n_ok = 0
     for org in sorted(groups, key=str.lower):
