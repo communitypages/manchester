@@ -5,13 +5,53 @@
 Each page has an A4 poster (Print button) and a square picture for Facebook/Instagram (screenshot it).
 Rebuilt every day by build_site.py. Pages are hidden from search engines and the menu while being tested.
 """
-import os, re, html as H, datetime as dt
+import os, re, csv, html as H, datetime as dt
 from search_info import COST_TEXT, DAYS, DAYNAME, occurs, time_text, rule_text
 from landing_pages import BOROUGHS, slug, topnav
 
 E = H.escape
 ONEOFF_WEEKS = 8      # one-off events shown on a group poster: the next 8 weeks
 SQUARE_MAX = 6        # activities shown on the square picture
+
+# Groups directory: website, socials, email and phone for each group. Kept in the Google Sheet
+# "Community Pages – groups directory"; the daily update downloads it to GROUPS_CSV (else uses scripts/groups.csv).
+def load_directory():
+    path = os.environ.get('GROUPS_CSV') or os.path.join(os.path.dirname(__file__), 'groups.csv')
+    out = {}
+    try:
+        with open(path, newline='', encoding='utf-8') as f:
+            for r in csv.reader(f):
+                if len(r) < 7 or not r[0].strip() or r[0].startswith('Group ('): continue
+                out[r[0].strip().lower()] = {'website': r[1], 'facebook': r[2], 'instagram': r[3], 'other': r[4], 'email': r[5], 'phone': r[6]}
+    except OSError:
+        pass
+    return out
+
+
+def web(u):
+    u = (u or '').strip()
+    if not u: return ''
+    if not re.match(r'^https?://', u, re.I): u = 'https://' + u
+    return u if re.match(r'^https?://[^\s"<>]+$', u) else ''
+
+
+def short_url(u):
+    return re.sub(r'^https?://(www\.)?', '', u).rstrip('/')
+
+
+def online_links(c):
+    """Buttons for the group's own website and socials, plus email and phone as text."""
+    if not c: return ''
+    b = []
+    for key, label in (('website', 'Website'), ('facebook', 'Facebook'), ('instagram', 'Instagram'), ('other', 'More')):
+        u = web(c.get(key))
+        if u: b.append(f'<a class="btn" href="{E(u)}" rel="noopener" target="_blank">{label}</a>')
+    t = []
+    if (c.get('email') or '').strip(): t.append('Email: ' + E(c['email'].strip()))
+    if (c.get('phone') or '').strip(): t.append('Phone: ' + E(c['phone'].strip()))
+    if not b and not t: return ''
+    return '<p class="lab">Find them online</p><p>' + ''.join(b) + '</p>' + (f'<p>{" · ".join(t)}</p>' if t else '')
+
 
 RING = ''.join(f'<circle cx="{32 + 23 * c:.1f}" cy="{32 + 23 * s:.1f}" r="5.2" fill="#E3B52C"/>'
                for c, s in [(0, -1), (.588, -.809), (.951, -.309), (.951, .309), (.588, .809), (0, 1),
@@ -71,6 +111,14 @@ def row(t, ev, show_place=True):
     return f'<div class="ev"><span class="t">{E(t)}</span><span><b>{E(short_title(ev))}</b>{v}</span><span class="c">{E(cost(ev))}</span></div>'
 
 
+def poster_contact(c):
+    """What the poster footer shows: the group's own website and phone, if we have them."""
+    if not c: return ''
+    bits = [short_url(web(c.get('website')))] if web(c.get('website')) else []
+    if (c.get('phone') or '').strip(): bits.append(c['phone'].strip())
+    return '  ·  '.join(bits)
+
+
 def checked_line(evs):
     c = sorted(ev['checked'] for ev in evs if ev.get('checked'))
     if not c: return 'Not yet confirmed by the group'
@@ -93,7 +141,7 @@ def spread(items):
     return first + rest
 
 
-def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col, long=False):
+def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col, long=False, contact=None):
     return f'''<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(h1)} – poster | Community Pages</title><meta name="robots" content="noindex,follow">
@@ -106,12 +154,13 @@ def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col,
 <h1>{E(h1)}</h1><p>A free poster and picture, made automatically from Community Pages and updated every day.</p>
 <p><button class="btn" type="button" onclick="window.print()">Print the poster</button>
 <a class="btn y" href="#square">Picture for Facebook</a></p>
+{online_links(contact)}
 <p class="small">Something wrong or missing? Email hello@communitypages.org.uk and we'll fix it.</p>
 <p class="lab">A4 poster</p></div>
 <div class="poster{' long' if long else ''}" style="{size_vars(min(n, 40) if long else n)}">
 <div class="ph"><svg viewBox="0 0 64 64" aria-hidden="true">{RING}</svg><div><h2>{E(h1)}</h2><p>{E(sub)}</p></div></div>
 <div class="days{' one' if single_col else ''}">{''.join(day_blocks)}</div>
-<div class="pf"><span>{E(foot_left)}</span><span>communitypages.org.uk</span></div>
+<div class="pf"><span>{E(foot_left)}</span><span>{E(poster_contact(contact)) or 'communitypages.org.uk'}</span></div>
 </div>
 <div class="no-print"><p class="lab" id="square">Square picture for Facebook and Instagram</p>
 <p class="small">Take a screenshot of the square below and post it.</p>
@@ -124,6 +173,7 @@ def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col,
 def build(folder, items, today):
     nav = topnav(open(os.path.join(folder, 'about', 'index.html')).read())
     out = os.path.join(folder, 'posters')
+    directory = load_directory()
 
     def save(path, text):
         d = os.path.join(out, path)
@@ -187,7 +237,7 @@ def build(folder, items, today):
             square += [(nd.strftime('%-d %b'), short_title(ev)) for ev, nd in oneoff]
         where = '' if many else next(iter(venues))
         sub = (where + ' · ' if where else '') + 'Everyone welcome'
-        save(f'group/{s}', page(nav, f'/posters/group/{s}/', org, sub, blocks, n, checked_line([e for e, _ in evs]), square, n <= 12))
+        save(f'group/{s}', page(nav, f'/posters/group/{s}/', org, sub, blocks, n, checked_line([e for e, _ in evs]), square, n <= 12, contact=directory.get(org.lower())))
         links_g.append(f'<a href="/posters/group/{s}/" data-n="{E(org.lower())}">{E(org)}</a>')
 
     index = f'''<!doctype html>

@@ -43,6 +43,15 @@ jobs:
           echo "TODAY=$TODAY" >> $GITHUB_ENV
           echo "END=$END" >> $GITHUB_ENV
           python3 scripts/read_calendar.py --url "$URL" --out "$RUNNER_TEMP/pages" --from "$TODAY" --to "$END"
+      - name: Get the groups directory (Google Sheet, if its CSV address is set)
+        env:
+          GROUPS_CSV_URL: ${{ secrets.GROUPS_CSV_URL }}
+        run: |
+          if [ -n "$GROUPS_CSV_URL" ] && curl -fsSL "$GROUPS_CSV_URL" -o "$RUNNER_TEMP/groups.csv"; then
+            echo "GROUPS_CSV=$RUNNER_TEMP/groups.csv" >> $GITHUB_ENV
+          else
+            echo "Using scripts/groups.csv"
+          fi
       - name: Rebuild the page
         run: |
           python3 scripts/build_site.py --pages "$RUNNER_TEMP/pages" --today "$TODAY" --window-end "$END" \
