@@ -8,6 +8,7 @@ Rebuilt every day by build_site.py. Pages are hidden from search engines and the
 import os, re, csv, json, html as H, datetime as dt
 from search_info import COST_TEXT, DAYS, DAYNAME, occurs, time_text, rule_text, has_time
 from landing_pages import BOROUGHS, slug, topnav
+import qr
 
 E = H.escape
 ONEOFF_WEEKS = 8      # one-off events shown on a group poster: the next 8 weeks
@@ -57,11 +58,30 @@ RING = ''.join(f'<circle cx="{32 + 23 * c:.1f}" cy="{32 + 23 * s:.1f}" r="5.2" f
                for c, s in [(0, -1), (.588, -.809), (.951, -.309), (.951, .309), (.588, .809), (0, 1),
                             (-.588, .809), (-.951, .309), (-.951, -.309), (-.588, -.809)])
 
+QR = qr.svg('https://communitypages.org.uk')
+
+HOWTO = '''<div class="howto"><h2>How to use this page</h2>
+<p>Make a free poster, calendar and social media pictures for your group in a few minutes. Nothing to download or sign up to.</p>
+<ol>
+<li><a href="#step-dates"><b>Pick your dates</b></a> – your weekly timetable, or set dates.</li>
+<li><a href="#step-contact"><b>Choose your contact details</b></a> – tick what you want people to see.</li>
+<li><a href="#step-logo"><b>Add your logo</b></a> (optional) – the colours change to match it.</li>
+<li><a href="#step-print"><b>Print</b></a> – an A4 poster for noticeboards, or a month calendar.</li>
+<li><a href="#social"><b>Share</b></a> – download a picture for Facebook, Instagram or WhatsApp and copy the text.</li>
+</ol>
+<p class="small">What you see is what prints. Your choices are saved on this device only and don&#8217;t change your listing on Community Pages. Something wrong with your activities, or need help? Email hello@communitypages.org.uk.</p></div>
+'''
+PRINT_STEP = '''<div class="no-print"><h2 class="lab step" id="step-print"><span class="sn">4</span>Print your poster</h2>
+<p class="small">Prints on one sheet of A4. To make a PDF instead, choose &#8220;Save as PDF&#8221; in the print window.</p>
+<p><button class="btn" type="button" id="print-poster">Print the poster</button></p></div>
+'''
+
 STYLE = '''*{box-sizing:border-box}body{margin:0;background:#F3F5EF;color:#15302B;font:17px/1.5 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
 .wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px}a{color:#1C6B61}
 h1{font:800 clamp(26px,5vw,36px)/1.1 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif;margin:8px 0 10px}
-.btn{display:inline-block;background:#1C6B61;color:#fff;font:700 16px inherit;border:0;text-decoration:none;border-radius:999px;padding:12px 22px;margin:4px 6px 4px 0;cursor:pointer}
-.btn.y{background:#E3B52C;color:#2A1F00}.lab{font-weight:700;margin:28px 0 8px}.small{font-size:15px;color:#3D5650}
+.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:48px;min-width:140px;background:#1C6B61;color:#fff;font:700 16px/1.2 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;border:0;text-decoration:none;border-radius:999px;padding:0 22px;margin:4px 6px 4px 0;cursor:pointer;vertical-align:middle}
+.btn.y{background:#E3B52C;color:#2A1F00}.lab{font-weight:700;margin:28px 0 8px}h2.lab{font-size:20px}.step{display:flex;align-items:center;gap:10px}.sn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:50%;background:#1C6B61;color:#fff;font-size:17px}
+.howto{background:#fff;border:2px solid #1C6B61;border-radius:14px;padding:6px 20px 10px;margin:14px 0 18px;max-width:794px}.howto h2{font-size:22px;margin:12px 0 4px}.howto ol{padding-left:1.4em;margin:8px 0}.howto li{margin:6px 0}.howto a{color:#15302B}.small{font-size:15px;color:#3D5650}
 .poster{background:#fff;color:#15302B;width:100%;max-width:794px;aspect-ratio:210/297;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15)}
 .ph{background:#1C6B61;color:#fff;padding:5% 6% 4%;display:flex;gap:4%;align-items:center}.ph svg{width:13%;flex:none}
 .ph h2{margin:0;font:800 clamp(20px,4vw,40px)/1.05 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif}.ph p{margin:.4em 0 0;font-size:clamp(11px,1.6vw,16px)}
@@ -70,6 +90,7 @@ h1{font:800 clamp(26px,5vw,36px)/1.1 "Bricolage Grotesque","Segoe UI",system-ui,
 .day h3{margin:0 0 .3em;font-size:1.15em;color:#1C6B61;border-bottom:2px solid #E3B52C;padding-bottom:.15em}
 .ev{display:grid;grid-template-columns:4.6em 1fr auto;gap:.5em;padding:.2em 0}.ev .t,.ev .c{font-weight:700;white-space:nowrap}
 .ev.w{grid-template-columns:6.4em 1fr auto}.ev b{font-weight:700}.ev .v{display:block;color:#56706A}
+.pq{display:flex;align-items:center;gap:4%;padding:1% 6% 3%;font-size:clamp(11px,1.7vw,17px);line-height:1.35}.pq .qr{width:var(--qw,14%);flex:none}.pq>div:last-child{font-size:calc(1em*var(--qf,1))}.one{display:flex;flex-direction:column;justify-content:safe center}.pq svg{display:block;width:100%;height:auto}
 .pf{background:#E3B52C;color:#2A1F00;padding:2.5% 6%;display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;font-weight:700;font-size:clamp(9px,1.3vw,14px)}
 .sq{background:#1C6B61;color:#fff;width:100%;max-width:540px;aspect-ratio:1;padding:7%;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,.15)}
 .sq h2{margin:0;font:800 clamp(22px,5vw,38px)/1.05 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
@@ -81,7 +102,7 @@ h1{font:800 clamp(26px,5vw,36px)/1.1 "Bricolage Grotesque","Segoe UI",system-ui,
 #q{font:inherit;font-size:16px;width:100%;max-width:420px;padding:12px 14px;border:2px solid #D6DED5;border-radius:12px}
 @media(max-width:600px){.list{columns:1}}
 @page{size:A4;margin:0}
-@media print{body{background:#fff}.no-print,.topnav{display:none!important}.wrap{padding:0;max-width:none}
+@media print{body{background:#fff}.pq{font-size:13pt}.long .pq{break-inside:avoid}.no-print,.topnav{display:none!important}.wrap{padding:0;max-width:none}
 .poster{max-width:none;width:210mm;height:297mm;aspect-ratio:auto;box-shadow:none}.poster.long{height:auto;min-height:0;display:block}.long .day{break-inside:auto}.long h3{break-after:avoid}.long .ph,.long .pf{break-inside:avoid}.ev{break-inside:avoid}.days{font-size:var(--pfs,11.5pt)}}'''
 
 
@@ -129,6 +150,8 @@ def checked_line(evs):
 
 def size_vars(n):
     """Smaller text when there is more to fit on one A4 page."""
+    if n <= 3: return '--fs:clamp(14px,2.8vw,26px);--pfs:22pt;--qw:26%;--qf:1.25'
+    if n <= 6: return '--fs:clamp(12px,2.2vw,20px);--pfs:17pt;--qw:20%;--qf:1.1'
     if n <= 12: return '--fs:clamp(11px,1.8vw,16px);--pfs:14pt'
     if n <= 24: return '--fs:clamp(10px,1.5vw,14px);--pfs:12pt'
     if n <= 40: return '--fs:clamp(9px,1.25vw,12.5px);--pfs:10.5pt'
@@ -186,7 +209,8 @@ def post_text(org, regular, oneoff, where):
 
 
 GROUP_STYLE = '''.picker{background:#fff;border:1px solid #D6DED5;border-radius:14px;padding:4px 16px 8px;margin:0 0 16px;max-width:794px}
-.btn.sm{font-size:15px;padding:9px 16px;background:#E4EDE8;color:#15302B}.btn.sm[aria-pressed=true]{background:#1C6B61;color:#fff}
+.btn.sm{background:#E4EDE8;color:#15302B}
+input[type=file]{font:16px/1.2 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}input[type=file]::file-selector-button{height:48px;min-width:140px;padding:0 22px;margin-right:10px;border:0;border-radius:999px;background:#E4EDE8;color:#15302B;font:700 16px/1.2 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;cursor:pointer}.btn.sm[aria-pressed=true]{background:#1C6B61;color:#fff}
 .contacts{display:grid;gap:6px;max-width:560px;margin-bottom:8px}.cr{display:grid;grid-template-columns:8.5em 1fr;gap:8px;align-items:center}
 .cr label{font-weight:700}.cr input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;accent-color:#1C6B61}
 .cr input[type=color]{width:64px;height:40px;border:2px solid #D6DED5;border-radius:10px;padding:2px;background:#fff}
@@ -232,11 +256,11 @@ def contact_html(c):
         on = ' checked' if v and key in ('website', 'phone') else ''
         rows += (f'<div class="cr"><label><input type="checkbox" data-ck="{key}"{on}> {label}</label>'
                  f'<input type="text" data-cv="{key}" value="{E(v)}" placeholder="{ph}" aria-label="{label}"></div>')
-    return f'''<p class="lab">Contact details to show</p>
-<p class="small">Tick what you want on the poster, calendars, pictures and post text, or untick everything to show just communitypages.org.uk. You can change or type in your own details here (this only changes your poster, not your listing).</p>
+    return f'''<h2 class="lab step" id="step-contact"><span class="sn">2</span>Choose your contact details</h2>
+<p class="small">Tick the details you want people to see. You can change them or type new ones in. This only changes your poster, not your listing. Untick everything to show just communitypages.org.uk.</p>
 <div class="contacts">{rows}</div>
-<p class="lab">Your branding</p>
-<p class="small">Add your own logo and colours. They're kept on this device only, so you'll see them next time you open this page here.</p>
+<h2 class="lab step" id="step-logo"><span class="sn">3</span>Add your logo <span class="small">(optional)</span></h2>
+<p class="small">Tap "Choose file" and pick your logo. The poster colours change to match it. You can still pick different colours below.</p>
 <div class="contacts brand">
 <div class="cr"><label for="logo">Logo</label><input type="file" id="logo" accept="image/*"></div>
 <div class="cr"><label for="c1">Main colour</label><input type="color" id="c1" value="#1C6B61"></div>
@@ -246,13 +270,15 @@ def contact_html(c):
 
 def picker_html(weekly, contact=None, group=False):
     w = '<button class="btn sm" type="button" data-range="weekly" aria-pressed="true">Weekly timetable</button>' if weekly else ''
-    return f'''<div class="no-print picker"><p class="lab" style="margin-top:8px">Dates to show on the poster and posts</p>
+    return f'''<div class="no-print picker"><h2 class="lab step" id="step-dates" style="margin-top:8px"><span class="sn">1</span>Pick your dates</h2>
+<p class="small">Choose the weekly timetable, a quick option, or your own From and To dates. The poster below changes as you go.</p>
 <p>{w}<button class="btn sm" type="button" data-range="week"{'' if weekly else ' aria-pressed="true"'}>Next 7 days</button><button class="btn sm" type="button" data-range="next">The week after</button><button class="btn sm" type="button" data-range="month">Rest of this month</button></p>
 <p class="dates"><label>From <input type="date" id="from"></label> <label>To <input type="date" id="to"></label> <span class="small" id="range-msg" aria-live="polite"></span></p>{contact_html(contact) if group else ''}</div>'''
 
 
 def social_section(name, fname, text, data):
-    return f'''<div class="no-print"><h2 class="lab" id="social">Social media posts</h2>
+    return f'''<div class="no-print"><h2 class="lab step" id="social"><span class="sn">5</span>Share on social media</h2>
+<p class="small">Download a picture, then post it with the text below. Your choices from steps 1 to 3 are used here too.</p>
 <div class="pics">
 <div><p><b>Square post</b> (Facebook, Instagram)</p><canvas class="pic" id="sq" width="1080" height="1080" aria-label="Square picture of the activities"></canvas>
 <a class="btn" id="sq-dl" download="{E(fname)}-square.png" href="#">Download picture</a></div>
@@ -288,7 +314,7 @@ def group_extras(org, regular, oneoff, evs, today, where, contact):
     data = {'kind': 'group', 'name': org, 'headline': f"What's on at {org}", 'base': where, 'where': where,
             'items': sq[:SQUARE_MAX], 'web': poster_contact(contact) or 'communitypages.org.uk', 'contactable': True,
             'many': len({place(e) for e in allev}) > 1, 'events': [ev_json(e) for e in allev]}
-    return f'''<div class="no-print"><h2 class="lab" id="calendar">Printable calendar</h2>
+    return f'''<div class="no-print"><h2 class="lab" id="calendar">Or print a month calendar</h2>
 <p class="small">This month and next, with every session on its day. Prints on A4 landscape.</p>
 <p><button class="btn" type="button" data-p="cal">Print the calendars</button></p></div>
 {cals}
@@ -313,11 +339,20 @@ document.querySelectorAll('.poster .day h3,.cal .dh').forEach(e=>{e.style.color=
 document.querySelectorAll('.cal .dn').forEach(e=>e.style.color=lum(b.c1)>.6?'#15302B':b.c1);
 const c1=document.getElementById('c1'),c2=document.getElementById('c2');if(c1){c1.value=BS.c1;c2.value=BS.c2}}
 function saveBrand(){try{localStorage.setItem(KEY,JSON.stringify({c1:BS.c1,c2:BS.c2,src:BS.src}))}catch(e){}}
+function logoColours(cv){let d;try{d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data}catch(e){return null}
+const B={};for(let i=0;i<d.length;i+=16){if(d[i+3]<200)continue;const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+if(mn>235||mx<25)continue;const k=(r>>4)+','+(g>>4)+','+(b>>4);const o=B[k]||(B[k]={n:0,r:0,g:0,b:0,s:(mx-mn)/mx});o.n++;o.r+=r;o.g+=g;o.b+=b}
+const L=Object.values(B).filter(o=>o.n>2).map(o=>{const r=o.r/o.n|0,g=o.g/o.n|0,b=o.b/o.n|0;return {r,g,b,n:o.n,w:o.n*(o.s>.25?3:1)}});
+if(!L.length)return null;const hx=o=>'#'+[o.r,o.g,o.b].map(v=>v.toString(16).padStart(2,'0')).join(''),dist=(a,b)=>Math.hypot(a.r-b.r,a.g-b.g,a.b-b.b);
+const G=[];L.sort((a,b)=>b.n-a.n).forEach(o=>{const m=G.find(c=>dist(c,o)<60);if(m){m.w+=o.w;m.n+=o.n}else G.push(Object.assign({},o))});
+G.sort((a,b)=>b.w-a.w);const tot=G.reduce((t,o)=>t+o.n,0);const a=G[0];const b2=G.find(o=>o!==a&&dist(o,a)>110&&o.n>tot*.03);
+const c1=hx(a);let c2=b2?hx(b2):(lum(c1)>.35?'#15302B':'#E3B52C');return [c1,c2]}
 function setLogo(src,done){BS.src=src;if(!src){BS.img=null;done&&done();return}const i=new Image();i.onload=()=>{BS.img=i;done&&done()};i.onerror=()=>{BS.src='';BS.img=null;done&&done()};i.src=src}
 function brandChanged(){applyBrand();saveBrand();if(typeof redraw==='function')redraw()}
 try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){BS.c1=sv.c1||BS.c1;BS.c2=sv.c2||BS.c2;if(sv.src)setLogo(sv.src,()=>brandChanged())}}catch(e){}
 const LG=document.getElementById('logo');if(LG)LG.addEventListener('change',()=>{const f=LG.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
 const s=Math.min(1,400/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+const pc=logoColours(cv);if(pc){BS.c1=pc[0];BS.c2=pc[1]}
 setLogo(cv.toDataURL('image/png'),brandChanged)};im.src=r.result};r.readAsDataURL(f)});
 ['c1','c2'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{BS[id]=el.value;brandChanged()})});
 const RS=document.getElementById('brand-reset');if(RS)RS.onclick=()=>{BS.c1='#1C6B61';BS.c2='#E3B52C';if(LG)LG.value='';setLogo('',brandChanged)};
@@ -350,7 +385,7 @@ if((r.interval||1)>1){const d0=parse(ev.d),m0=add(d0,-((d0.getDay()+6)%7)),m1=ad
 if(r.freq==='monthly'){const nth=Math.floor((d.getDate()-1)/7)+1,last=add(d,7).getMonth()!==d.getMonth();return (r.pos||[1]).some(p=>p===nth||(p===-1&&last))}return true}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
-function sizeVars(n){return n<=12?'--fs:clamp(11px,1.8vw,16px);--pfs:14pt':n<=24?'--fs:clamp(10px,1.5vw,14px);--pfs:12pt':n<=40?'--fs:clamp(9px,1.25vw,12.5px);--pfs:10.5pt':'--fs:clamp(8px,1.05vw,11px);--pfs:9pt'}
+function sizeVars(n){return n<=3?'--fs:clamp(14px,2.8vw,26px);--pfs:22pt;--qw:26%;--qf:1.25':n<=6?'--fs:clamp(12px,2.2vw,20px);--pfs:17pt;--qw:20%;--qf:1.1':n<=12?'--fs:clamp(11px,1.8vw,16px);--pfs:14pt':n<=24?'--fs:clamp(10px,1.5vw,14px);--pfs:12pt':n<=40?'--fs:clamp(9px,1.25vw,12.5px);--pfs:10.5pt':'--fs:clamp(8px,1.05vw,11px);--pfs:9pt'}
 const PO=document.querySelector('.poster'),DA=PO&&PO.querySelector('.days'),SU=PO&&PO.querySelector('.ph p'),TX=document.getElementById('post');
 let base=TX?TX.value:'';
 const CK=[...document.querySelectorAll('[data-ck]')],CV=k=>document.querySelector('[data-cv='+k+']');
@@ -411,6 +446,10 @@ def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col,
     else:
         buttons = ('<button class="btn" type="button" onclick="window.print()">Print the poster</button>'
                    '<a class="btn y" href="#square">Picture for Facebook</a>')
+    howto = ''
+    if contact_ui:
+        buttons = ''
+        howto = HOWTO
     badge = (f'<p class="ok"><span class="tick">✓</span> {E(foot_left)}</p>' if foot_left.startswith('Checked with the group') else '')
     return f'''<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -422,17 +461,18 @@ def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col,
 <main class="wrap">
 <div class="no-print"><p class="small"><a href="/posters/">All posters</a></p>
 <h1>{E(h1)}</h1>{badge}<p>A free poster and picture, made automatically from Community Pages and updated every day.</p>
-<p>{buttons}</p>
+{howto}{f'<p>{buttons}</p>' if buttons else ''}
 {online_links(contact)}
-<p class="small">Something wrong or missing? Email hello@communitypages.org.uk and we'll fix it.</p>
-<p class="lab">A4 poster</p></div>
+{'' if contact_ui else '<p class="small">Something wrong or missing? Email hello@communitypages.org.uk and we&#8217;ll fix it.</p>'}
+<p class="lab">{'Make your poster' if contact_ui else 'A4 poster'}</p></div>
 {picker_html(weekly, contact, contact_ui) if extras else ''}
 <div class="poster{' long' if long else ''}" style="{size_vars(min(n, 40) if long else n)}">
 <div class="ph"><svg viewBox="0 0 64 64" aria-hidden="true">{RING}</svg><div><h2>{E(h1)}</h2><p>{E(sub)}</p></div></div>
 <div class="days{' one' if single_col else ''}">{''.join(day_blocks)}</div>
-<div class="pf"><span>{E(foot_left)}</span><span id="pf-contact">{E(poster_contact(contact)) or 'communitypages.org.uk'}</span></div>
+<div class="pq"><div class="qr">{QR}</div><div><b>Scan for more activities near you</b><br>communitypages.org.uk</div></div>
+<div class="pf"><span>{E('' if foot_left.startswith('Not yet') else foot_left)}</span><span id="pf-contact">{E(poster_contact(contact)) or 'communitypages.org.uk'}</span></div>
 </div>
-{extras or square_html(h1, square_items)}
+{PRINT_STEP if contact_ui else ''}{extras or square_html(h1, square_items)}
 </main>{PIC_JS if extras else ''}</body></html>
 '''
 
