@@ -187,6 +187,11 @@ def post_text(org, regular, oneoff, where):
 
 GROUP_STYLE = '''.picker{background:#fff;border:1px solid #D6DED5;border-radius:14px;padding:4px 16px 8px;margin:0 0 16px;max-width:794px}
 .btn.sm{font-size:15px;padding:9px 16px;background:#E4EDE8;color:#15302B}.btn.sm[aria-pressed=true]{background:#1C6B61;color:#fff}
+.contacts{display:grid;gap:6px;max-width:560px;margin-bottom:8px}.cr{display:grid;grid-template-columns:8.5em 1fr;gap:8px;align-items:center}
+.cr label{font-weight:700}.cr input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;accent-color:#1C6B61}
+.cr input[type=color]{width:64px;height:40px;border:2px solid #D6DED5;border-radius:10px;padding:2px;background:#fff}
+.ph img.logo{width:13%;flex:none;max-height:9em;object-fit:contain;background:#fff;border-radius:8px;padding:1%}.cal .ph img.logo{width:6%}
+.cr input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #D6DED5;border-radius:10px;width:100%}
 .dates label{margin-right:12px;font-weight:700}.dates input{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #D6DED5;border-radius:10px}
 .cal{background:#fff;color:#15302B;width:100%;max-width:1123px;box-shadow:0 10px 30px rgba(0,0,0,.15);margin-bottom:22px}
 .cal .ph{padding:2.2% 3%}.cal .ph svg{width:6%}.cal .ph h2{font-size:clamp(18px,3vw,30px)}
@@ -209,11 +214,41 @@ def ev_json(ev):
             'd': ev['date'], 'ed': ev.get('endDate'), 'r': ev.get('rule')}
 
 
-def picker_html(weekly):
+CONTACT_KEYS = (('phone', 'Phone', 'Add a phone number'), ('email', 'Email', 'Add an email address'),
+                ('website', 'Website', 'Add a website'), ('facebook', 'Facebook', 'Add a Facebook page'),
+                ('instagram', 'Instagram', 'Add an Instagram account'))
+
+
+def contact_value(c, key):
+    v = (c.get(key) or '').strip() if c else ''
+    return short_url(web(v)) if key in ('website', 'facebook', 'instagram') and web(v) else v
+
+
+def contact_html(c):
+    """Tick boxes for which contact details go on the poster, pictures and post text. Website and phone are ticked to start with."""
+    rows = ''
+    for key, label, ph in CONTACT_KEYS:
+        v = contact_value(c, key)
+        on = ' checked' if v and key in ('website', 'phone') else ''
+        rows += (f'<div class="cr"><label><input type="checkbox" data-ck="{key}"{on}> {label}</label>'
+                 f'<input type="text" data-cv="{key}" value="{E(v)}" placeholder="{ph}" aria-label="{label}"></div>')
+    return f'''<p class="lab">Contact details to show</p>
+<p class="small">Tick what you want on the poster, calendars, pictures and post text, or untick everything to show just communitypages.org.uk. You can change or type in your own details here (this only changes your poster, not your listing).</p>
+<div class="contacts">{rows}</div>
+<p class="lab">Your branding</p>
+<p class="small">Add your own logo and colours. They're kept on this device only, so you'll see them next time you open this page here.</p>
+<div class="contacts brand">
+<div class="cr"><label for="logo">Logo</label><input type="file" id="logo" accept="image/*"></div>
+<div class="cr"><label for="c1">Main colour</label><input type="color" id="c1" value="#1C6B61"></div>
+<div class="cr"><label for="c2">Second colour</label><input type="color" id="c2" value="#E3B52C"></div>
+</div><p><button class="btn sm" type="button" id="brand-reset">Back to Community Pages colours</button></p>'''
+
+
+def picker_html(weekly, contact=None, group=False):
     w = '<button class="btn sm" type="button" data-range="weekly" aria-pressed="true">Weekly timetable</button>' if weekly else ''
     return f'''<div class="no-print picker"><p class="lab" style="margin-top:8px">Dates to show on the poster and posts</p>
 <p>{w}<button class="btn sm" type="button" data-range="week"{'' if weekly else ' aria-pressed="true"'}>Next 7 days</button><button class="btn sm" type="button" data-range="next">The week after</button><button class="btn sm" type="button" data-range="month">Rest of this month</button></p>
-<p class="dates"><label>From <input type="date" id="from"></label> <label>To <input type="date" id="to"></label> <span class="small" id="range-msg" aria-live="polite"></span></p></div>'''
+<p class="dates"><label>From <input type="date" id="from"></label> <label>To <input type="date" id="to"></label> <span class="small" id="range-msg" aria-live="polite"></span></p>{contact_html(contact) if group else ''}</div>'''
 
 
 def social_section(name, fname, text, data):
@@ -243,7 +278,7 @@ def group_extras(org, regular, oneoff, evs, today, where, contact):
     m2 = (m1 + dt.timedelta(days=32)).replace(day=1)
     allev = [e for e, _ in evs]
     cals = ''.join(f'''<div class="cal"><div class="ph"><svg viewBox="0 0 64 64" aria-hidden="true">{RING}</svg>
-<div><h2>{E(org)} · {m.strftime('%B %Y')}</h2><p>{E(where + ' · ' if where else '')}Everyone welcome · communitypages.org.uk</p></div></div>
+<div><h2>{E(org)} · {m.strftime('%B %Y')}</h2><p>{E(where + ' · ' if where else '')}Everyone welcome · <span class="cc">{E(poster_contact(contact)) or 'communitypages.org.uk'}</span></p></div></div>
 {month_calendar(allev, m)}</div>''' for m in (m1, m2))
     text = post_text(org, regular, oneoff, where)
     sq = [(DAYNAME[c][:3], short_title(ev), time_text(ev).split('–')[0]) for c in DAYS
@@ -251,7 +286,7 @@ def group_extras(org, regular, oneoff, evs, today, where, contact):
     sq = [x for i, x in enumerate(sq) if x[0] not in {y[0] for y in sq[:i]}] + [x for i, x in enumerate(sq) if x[0] in {y[0] for y in sq[:i]}]
     sq += [(nd.strftime('%-d %b'), short_title(ev), time_text(ev).split('–')[0]) for ev, nd in oneoff]
     data = {'kind': 'group', 'name': org, 'headline': f"What's on at {org}", 'base': where, 'where': where,
-            'items': sq[:SQUARE_MAX], 'web': poster_contact(contact) or 'communitypages.org.uk',
+            'items': sq[:SQUARE_MAX], 'web': poster_contact(contact) or 'communitypages.org.uk', 'contactable': True,
             'many': len({place(e) for e in allev}) > 1, 'events': [ev_json(e) for e in allev]}
     return f'''<div class="no-print"><h2 class="lab" id="calendar">Printable calendar</h2>
 <p class="small">This month and next, with every session on its day. Prints on A4 landscape.</p>
@@ -265,23 +300,48 @@ const D=JSON.parse(document.getElementById('pic-data')?.textContent||'null');
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.print=b.dataset.p;window.print()}));
 const pb=document.getElementById('print-poster');if(pb)pb.onclick=()=>{document.body.dataset.print='poster';window.print()};
 const c=document.getElementById('copy');if(c)c.onclick=async()=>{const t=document.getElementById('post');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}document.getElementById('copied').textContent='Copied'};
+const BS={c1:'#1C6B61',c2:'#E3B52C',img:null,src:''},KEY='cp-brand:'+location.pathname;
+const lum=h=>{const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
+const txt=h=>lum(h)>.35?'#15302B':'#fff';
+function BR(){const t1=txt(BS.c1);return {c1:BS.c1,c2:BS.c2,img:BS.img,t1,t2:txt(BS.c2),dl:Math.abs(lum(BS.c2)-lum(BS.c1))>.2?BS.c2:t1}}
+function applyBrand(){const b=BR();
+document.querySelectorAll('.poster .ph,.cal .ph').forEach(e=>{e.style.background=b.c1;e.style.color=b.t1;
+const sv=e.querySelector('svg'),lg=e.querySelector('img.logo');if(BS.src){if(sv)sv.style.display='none';if(lg)lg.src=BS.src;else{const i=new Image();i.className='logo';i.alt='';i.src=BS.src;e.prepend(i)}}else{if(sv)sv.style.display='';if(lg)lg.remove()}
+if(sv)sv.querySelectorAll('circle').forEach(c=>c.setAttribute('fill',BS.c2))});
+document.querySelectorAll('.poster .pf').forEach(e=>{e.style.background=b.c2;e.style.color=b.t2});
+document.querySelectorAll('.poster .day h3,.cal .dh').forEach(e=>{e.style.color=lum(b.c1)>.6?'#15302B':b.c1;e.style.borderBottomColor=b.c2});
+document.querySelectorAll('.cal .dn').forEach(e=>e.style.color=lum(b.c1)>.6?'#15302B':b.c1);
+const c1=document.getElementById('c1'),c2=document.getElementById('c2');if(c1){c1.value=BS.c1;c2.value=BS.c2}}
+function saveBrand(){try{localStorage.setItem(KEY,JSON.stringify({c1:BS.c1,c2:BS.c2,src:BS.src}))}catch(e){}}
+function setLogo(src,done){BS.src=src;if(!src){BS.img=null;done&&done();return}const i=new Image();i.onload=()=>{BS.img=i;done&&done()};i.onerror=()=>{BS.src='';BS.img=null;done&&done()};i.src=src}
+function brandChanged(){applyBrand();saveBrand();if(typeof redraw==='function')redraw()}
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){BS.c1=sv.c1||BS.c1;BS.c2=sv.c2||BS.c2;if(sv.src)setLogo(sv.src,()=>brandChanged())}}catch(e){}
+const LG=document.getElementById('logo');if(LG)LG.addEventListener('change',()=>{const f=LG.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+const s=Math.min(1,400/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+setLogo(cv.toDataURL('image/png'),brandChanged)};im.src=r.result};r.readAsDataURL(f)});
+['c1','c2'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{BS[id]=el.value;brandChanged()})});
+const RS=document.getElementById('brand-reset');if(RS)RS.onclick=()=>{BS.c1='#1C6B61';BS.c2='#E3B52C';if(LG)LG.value='';setLogo('',brandChanged)};
 function wrap(x,t,w){const out=[];let line='';for(const word of t.split(' ')){const s=line?line+' '+word:word;if(x.measureText(s).width>w&&line){out.push(line);line=word}else line=s}if(line)out.push(line);return out}
 function ring(x,cx,cy,r,dot){x.fillStyle='#E3B52C';for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2;x.beginPath();x.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),dot,0,7);x.fill()}}
 function draw(id,H){const cv=document.getElementById(id);if(!cv||!D)return;const x=cv.getContext('2d'),W=1080,P=90,F='"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif',T='"Bricolage Grotesque","Segoe UI",system-ui,sans-serif';
-x.fillStyle='#1C6B61';x.fillRect(0,0,W,H);ring(x,W-150,150,52,13);
-let y=H>W?260:150;x.fillStyle='#fff';x.font='800 '+(H>W?96:84)+'px '+T;
+const B=BR();x.fillStyle=B.c1;x.fillRect(0,0,W,H);if(B.img){const im=B.img,s=Math.min(150/im.width,150/im.height),w=im.width*s,h=im.height*s;x.fillStyle='#fff';x.fillRect(W-240,75,180,180);x.drawImage(im,W-150-w/2,165-h/2,w,h)}else ring(x,W-150,150,52,13);
+let y=H>W?260:150;x.fillStyle=B.t1;x.font='800 '+(H>W?96:84)+'px '+T;
 for(const l of wrap(x,D.name,W-P*2-(H>W?0:150)).slice(0,3)){x.fillText(l,P,y+40);y+=(H>W?104:92)}
-if(D.where){x.font='400 36px '+F;x.fillStyle='#E4EDE8';x.fillText(wrap(x,D.where,W-P*2)[0],P,y+30);y+=60}
+if(D.where){x.font='400 36px '+F;x.fillStyle=B.t1;x.fillText(wrap(x,D.where,W-P*2-(H>W||y>270?0:170))[0],P,y+30);y+=60}
 y+=H>W?80:40;const rows=D.items.slice(0,H>W?8:6),rh=(H-y-(H>W?300:190))/Math.max(rows.length,1),fs=H>W?Math.min(48,rh*.3):40;
-for(const [d,t,tm] of rows){x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=2;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();
+for(const [d,t,tm] of rows){x.strokeStyle=B.t1==='#fff'?'rgba(255,255,255,.25)':'rgba(0,0,0,.2)';x.lineWidth=2;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();
 const story=H>W,tl=story?t:t+(tm&&tm!=='all day'?'  ·  '+tm:''),mw=W-P*2-170;
-x.fillStyle='#E3B52C';x.font='700 '+fs+'px '+F;x.fillText(d,P,y+rh*(story?.45:.62));x.fillStyle='#fff';x.font='400 '+fs+'px '+F;
+x.fillStyle=B.dl;x.font='700 '+fs+'px '+F;x.fillText(d,P,y+rh*(story?.45:.62));x.fillStyle=B.t1;x.font='400 '+fs+'px '+F;
 let w=wrap(x,tl,mw),tx=w[0];if(w.length>1){while(x.measureText(tx+'…').width>mw)tx=tx.slice(0,-1);tx=tx.replace(/[\s–-]+$/,'')+'…'}
 x.fillText(tx,P+170,y+rh*(story?.45:.62));
-if(story&&tm&&tm!=='all day'){x.fillStyle='#E4EDE8';x.font='400 '+Math.round(fs*.8)+'px '+F;x.fillText(tm,P+170,y+rh*.8)}y+=rh}
-x.fillStyle='#E3B52C';x.fillRect(0,H-150,W,150);x.fillStyle='#2A1F00';x.font='700 40px '+F;x.fillText(D.web||'communitypages.org.uk',P,H-62);
+if(story&&tm&&tm!=='all day'){x.fillStyle=B.t1;x.font='400 '+Math.round(fs*.8)+'px '+F;x.fillText(tm,P+170,y+rh*.8)}y+=rh}
+x.fillStyle=B.c2;x.fillRect(0,H-150,W,150);x.fillStyle=B.t2;
+const parts=(D.web||'communitypages.org.uk').split('  ·  ');let fz=40,ls=[];
+for(;fz>=24;fz-=2){x.font='700 '+fz+'px '+F;ls=[];let cur='';for(const q of parts){const s=cur?cur+'  ·  '+q:q;if(x.measureText(s).width>W-P*2&&cur){ls.push(cur);cur=q}else cur=s}ls.push(cur);
+if(ls.length<=(fz>30?2:3)&&ls.every(l=>x.measureText(l).width<=W-P*2))break}
+const lh=fz*1.25;ls.forEach((l,i)=>x.fillText(l,P,H-75-(ls.length-1)*lh/2+i*lh+fz*.35));
 const dl=document.getElementById(id+'-dl');if(dl)dl.href=cv.toDataURL('image/png')}
-const redraw=()=>{draw('sq',1080);draw('st',1920)};
+const redraw=()=>{applyBrand();draw('sq',1080);draw('st',1920)};
 const DY=['MO','TU','WE','TH','FR','SA','SU'],pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),parse=s=>{const [y,m,dd]=s.split('-').map(Number);return new Date(y,m-1,dd)};
 function occurs(ev,d){const s=iso(d),r=ev.r;if(!r)return ev.d<=s&&s<=(ev.ed||ev.d);if(s<ev.d||(r.until&&s>r.until))return false;
@@ -292,6 +352,17 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
 function sizeVars(n){return n<=12?'--fs:clamp(11px,1.8vw,16px);--pfs:14pt':n<=24?'--fs:clamp(10px,1.5vw,14px);--pfs:12pt':n<=40?'--fs:clamp(9px,1.25vw,12.5px);--pfs:10.5pt':'--fs:clamp(8px,1.05vw,11px);--pfs:9pt'}
 const PO=document.querySelector('.poster'),DA=PO&&PO.querySelector('.days'),SU=PO&&PO.querySelector('.ph p'),TX=document.getElementById('post');
+let base=TX?TX.value:'';
+const CK=[...document.querySelectorAll('[data-ck]')],CV=k=>document.querySelector('[data-cv='+k+']');
+const LAB={phone:'📞 ',email:'✉️ ',website:'🌐 ',facebook:'Facebook: ',instagram:'Instagram: '};
+function chosen(){return CK.filter(c=>c.checked).map(c=>[c.dataset.ck,CV(c.dataset.ck).value.trim()]).filter(x=>x[1])}
+function withContact(t){if(!D||!D.contactable)return t;const cs=chosen();if(!cs.length)return t;const L=t.split('\n');let i=L.length;
+for(let j=L.length-1;j>=0;j--)if(L[j].startsWith('Everyone welcome')){i=j;break}L.splice(i,0,...cs.map(([k,v])=>LAB[k]+v));return L.join('\n')}
+function applyContact(){if(!D||!D.contactable)return;const t=chosen().map(x=>x[1]).join('  ·  ')||'communitypages.org.uk';
+const f=document.getElementById('pf-contact');if(f)f.textContent=t;document.querySelectorAll('.cal .cc').forEach(e=>e.textContent=t);D.web=t;TX.value=withContact(base)}
+const setBase=t=>{base=t;TX.value=withContact(t)};
+CK.forEach(c=>c.addEventListener('change',()=>{applyContact();redraw()}));
+document.querySelectorAll('[data-cv]').forEach(i=>i.addEventListener('input',()=>{const c=document.querySelector('[data-ck='+i.dataset.cv+']');if(i.value.trim()&&!c.checked)c.checked=true;applyContact();redraw()}));
 const orig=D&&{days:DA.innerHTML,sub:SU.textContent,text:TX.value,items:D.items,where:D.where,style:PO.getAttribute('style'),cls:PO.className,one:DA.className};
 function rangeText(a,b){const sm=a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear();
 return (+a===+b)?fmt(a,{weekday:'short',day:'numeric',month:'short'}):fmt(a,sm?{day:'numeric'}:{day:'numeric',month:'short'})+' – '+fmt(b,{day:'numeric',month:'short',year:'numeric'})}
@@ -317,9 +388,9 @@ DA.innerHTML=blocks||'<p>Nothing is on for these dates.</p>';DA.className='days'
 PO.className='poster'+(n>45||D.kind==='area'?' long':'');PO.setAttribute('style',sizeVars(Math.min(n,n>45?40:n)));
 SU.textContent=(D.base?D.base+' · ':'')+rt;
 D.items=first.concat(rest).slice(0,8);D.where=rt+(D.kind==='group'&&D.base?' · '+D.base:'');
-TX.value=D.headline+', '+rt+' 👇\n\n'+(lines.join('\n')||'Nothing on for these dates.')+'\n\n'+(D.kind==='group'&&D.base?'📍 '+D.base+'\n':'')+'Everyone welcome! More free and low-cost activities near you: communitypages.org.uk';
+setBase(D.headline+', '+rt+' 👇\n\n'+(lines.join('\n')||'Nothing on for these dates.')+'\n\n'+(D.kind==='group'&&D.base?'📍 '+D.base+'\n':'')+'Everyone welcome! More free and low-cost activities near you: communitypages.org.uk');
 document.getElementById('from').value=iso(a);document.getElementById('to').value=iso(b);redraw()}
-function weekly(){Object.assign(D,{items:orig.items,where:orig.where});DA.innerHTML=orig.days;DA.className=orig.one;PO.className=orig.cls;PO.setAttribute('style',orig.style);SU.textContent=orig.sub;TX.value=orig.text;
+function weekly(){Object.assign(D,{items:orig.items,where:orig.where});DA.innerHTML=orig.days;DA.className=orig.one;PO.className=orig.cls;PO.setAttribute('style',orig.style);SU.textContent=orig.sub;setBase(orig.text);
 document.getElementById('from').value='';document.getElementById('to').value='';redraw()}
 const today=new Date(),T0=new Date(today.getFullYear(),today.getMonth(),today.getDate());
 function pick(k){document.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.range===k));document.getElementById('range-msg').textContent='';
@@ -328,11 +399,11 @@ document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',
 ['from','to'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',()=>{const f=document.getElementById('from').value,t=document.getElementById('to').value,m=document.getElementById('range-msg');
 if(!f||!t)return;const a=parse(f),b=parse(t);if(b<a){m.textContent='The end date is before the start date.';return}if((b-a)/864e5>62){m.textContent='Please pick 2 months or less.';return}
 m.textContent='';document.querySelectorAll('[data-range]').forEach(x=>x.setAttribute('aria-pressed','false'));show(a,b)})});
-(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{if(D&&D.kind==='area')pick('week');else redraw()});
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{applyContact();applyBrand();if(D&&D.kind==='area')pick('week');else redraw()});
 }</script>'''
 
 
-def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col, long=False, contact=None, extras='', weekly=True):
+def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col, long=False, contact=None, extras='', weekly=True, contact_ui=False):
     if extras:
         buttons = ('<button class="btn" type="button" id="print-poster">Print the poster</button>'
                    + ('<a class="btn" href="#calendar">Printable calendar</a>' if weekly else '')
@@ -355,11 +426,11 @@ def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col,
 {online_links(contact)}
 <p class="small">Something wrong or missing? Email hello@communitypages.org.uk and we'll fix it.</p>
 <p class="lab">A4 poster</p></div>
-{picker_html(weekly) if extras else ''}
+{picker_html(weekly, contact, contact_ui) if extras else ''}
 <div class="poster{' long' if long else ''}" style="{size_vars(min(n, 40) if long else n)}">
 <div class="ph"><svg viewBox="0 0 64 64" aria-hidden="true">{RING}</svg><div><h2>{E(h1)}</h2><p>{E(sub)}</p></div></div>
 <div class="days{' one' if single_col else ''}">{''.join(day_blocks)}</div>
-<div class="pf"><span>{E(foot_left)}</span><span>{E(poster_contact(contact)) or 'communitypages.org.uk'}</span></div>
+<div class="pf"><span>{E(foot_left)}</span><span id="pf-contact">{E(poster_contact(contact)) or 'communitypages.org.uk'}</span></div>
 </div>
 {extras or square_html(h1, square_items)}
 </main>{PIC_JS if extras else ''}</body></html>
@@ -436,7 +507,7 @@ def build(folder, items, today):
         where = '' if many else next(iter(venues))
         sub = (where + ' · ' if where else '') + 'Everyone welcome'
         save(f'group/{s}', page(nav, f'/posters/group/{s}/', org, sub, blocks, n, checked_line([e for e, _ in evs]), square, n <= 12, contact=directory.get(org.lower()),
-                                extras=group_extras(org, regular, oneoff, evs, today, where, directory.get(org.lower()))))
+                                extras=group_extras(org, regular, oneoff, evs, today, where, directory.get(org.lower())), contact_ui=True))
         ok = any(e.get('checked') for e, _ in evs)
         tick = '<span class="tick" title="This group has been in touch with us">✓</span> ' if ok else ''
         links_g.append(f'<a href="/posters/group/{s}/" data-n="{E(org.lower())}">{tick}{E(org)}</a>')
