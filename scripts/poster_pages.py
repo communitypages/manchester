@@ -1,0 +1,209 @@
+"""Printable posters and shareable pictures, made from the calendar. No AI: plain rules only.
+- /posters/                 a list of every borough and group, with a search box
+- /posters/<borough>/       "this week" poster for each borough (next 7 days, by day)
+- /posters/group/<group>/   poster for each group (its regular activities by day, plus one-offs coming up)
+Each page has an A4 poster (Print button) and a square picture for Facebook/Instagram (screenshot it).
+Rebuilt every day by build_site.py. Pages are hidden from search engines and the menu while being tested.
+"""
+import os, re, html as H, datetime as dt
+from search_info import COST_TEXT, DAYS, DAYNAME, occurs, time_text, rule_text
+from landing_pages import BOROUGHS, slug, topnav
+
+E = H.escape
+ONEOFF_WEEKS = 8      # one-off events shown on a group poster: the next 8 weeks
+SQUARE_MAX = 6        # activities shown on the square picture
+
+RING = ''.join(f'<circle cx="{32 + 23 * c:.1f}" cy="{32 + 23 * s:.1f}" r="5.2" fill="#E3B52C"/>'
+               for c, s in [(0, -1), (.588, -.809), (.951, -.309), (.951, .309), (.588, .809), (0, 1),
+                            (-.588, .809), (-.951, .309), (-.951, -.309), (-.588, -.809)])
+
+STYLE = '''*{box-sizing:border-box}body{margin:0;background:#F3F5EF;color:#15302B;font:17px/1.5 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px}a{color:#1C6B61}
+h1{font:800 clamp(26px,5vw,36px)/1.1 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif;margin:8px 0 10px}
+.btn{display:inline-block;background:#1C6B61;color:#fff;font:700 16px inherit;border:0;text-decoration:none;border-radius:999px;padding:12px 22px;margin:4px 6px 4px 0;cursor:pointer}
+.btn.y{background:#E3B52C;color:#2A1F00}.lab{font-weight:700;margin:28px 0 8px}.small{font-size:15px;color:#3D5650}
+.poster{background:#fff;color:#15302B;width:100%;max-width:794px;aspect-ratio:210/297;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.ph{background:#1C6B61;color:#fff;padding:5% 6% 4%;display:flex;gap:4%;align-items:center}.ph svg{width:13%;flex:none}
+.ph h2{margin:0;font:800 clamp(20px,4vw,40px)/1.05 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif}.ph p{margin:.4em 0 0;font-size:clamp(11px,1.6vw,16px)}
+.days{flex:1;padding:3.5% 6% 2%;columns:2;column-gap:5%;font-size:var(--fs,clamp(9px,1.3vw,13px));line-height:1.3}
+.one{columns:1}.long{aspect-ratio:auto}.long .days{padding-bottom:4%}.day{break-inside:avoid;margin:0 0 .9em}
+.day h3{margin:0 0 .3em;font-size:1.15em;color:#1C6B61;border-bottom:2px solid #E3B52C;padding-bottom:.15em}
+.ev{display:grid;grid-template-columns:4.6em 1fr auto;gap:.5em;padding:.2em 0}.ev .t,.ev .c{font-weight:700;white-space:nowrap}
+.ev b{font-weight:700}.ev .v{display:block;color:#56706A}
+.pf{background:#E3B52C;color:#2A1F00;padding:2.5% 6%;display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;font-weight:700;font-size:clamp(9px,1.3vw,14px)}
+.sq{background:#1C6B61;color:#fff;width:100%;max-width:540px;aspect-ratio:1;padding:7%;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.sq h2{margin:0;font:800 clamp(22px,5vw,38px)/1.05 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
+.sq ul{list-style:none;margin:0;padding:0;font-size:clamp(12px,2.2vw,17px)}.sq li{padding:.35em 0;border-top:1px solid rgba(255,255,255,.25)}
+.sq li span{color:#E3B52C;font-weight:700;margin-right:.4em}.sq .f{display:flex;align-items:center;gap:10px;font-weight:700;font-size:clamp(12px,2vw,16px)}.sq .f svg{width:34px}
+.list{columns:2;column-gap:32px}.list a{display:block;padding:4px 0;break-inside:avoid}
+#q{font:inherit;font-size:16px;width:100%;max-width:420px;padding:12px 14px;border:2px solid #D6DED5;border-radius:12px}
+@media(max-width:600px){.list{columns:1}}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}.no-print,.topnav{display:none!important}.wrap{padding:0;max-width:none}
+.poster{max-width:none;width:210mm;height:297mm;aspect-ratio:auto;box-shadow:none}.poster.long{height:auto;min-height:0;display:block}.long .day{break-inside:auto}.long h3{break-after:avoid}.long .ph,.long .pf{break-inside:avoid}.ev{break-inside:avoid}.days{font-size:var(--pfs,11.5pt)}}'''
+
+
+def cost(ev):
+    return COST_TEXT.get(ev.get('cost'), ev.get('cost') or '£5 and under').replace('Donation / pay what you can', 'Donation')
+
+
+def short_title(ev):
+    """'Art & Craft – Grafton Centre, Hyde' -> 'Art & Craft' when the end just repeats the group or venue."""
+    t = ev['title']
+    m = re.match(r'(.+?)\s+[–-]\s+(.+)$', t)
+    if m:
+        tail = m.group(2).lower()
+        for name in (ev.get('org') or '', (ev.get('venue') or '').split(',')[0]):
+            words = [w for w in re.findall(r'[a-z]{4,}', name.lower())]
+            if words and any(w in tail for w in words): return m.group(1)
+    return t
+
+
+def place(ev):
+    v = (ev.get('venue') or '').split(',')
+    first = v[0].strip()
+    pc = re.search(r'\b([A-Z]{1,2}\d[A-Z\d]?)\s*\d[A-Z]{2}\b', ev.get('venue') or '')
+    return first + (f', {pc.group(1)}' if pc and pc.group(1) not in first else '')
+
+
+def row(t, ev, show_place=True):
+    v = f'<span class="v">{E(place(ev))}</span>' if show_place else ''
+    return f'<div class="ev"><span class="t">{E(t)}</span><span><b>{E(short_title(ev))}</b>{v}</span><span class="c">{E(cost(ev))}</span></div>'
+
+
+def checked_line(evs):
+    c = sorted(ev['checked'] for ev in evs if ev.get('checked'))
+    if not c: return 'Not yet confirmed by the group'
+    return 'Checked with the group ' + dt.date.fromisoformat(c[-1]).strftime('%b %Y')
+
+
+def size_vars(n):
+    """Smaller text when there is more to fit on one A4 page."""
+    if n <= 12: return '--fs:clamp(11px,1.8vw,16px);--pfs:14pt'
+    if n <= 24: return '--fs:clamp(10px,1.5vw,14px);--pfs:12pt'
+    if n <= 40: return '--fs:clamp(9px,1.25vw,12.5px);--pfs:10.5pt'
+    return '--fs:clamp(8px,1.05vw,11px);--pfs:9pt'
+
+
+def spread(items):
+    """For the square picture: one activity per day first, so it shows the whole week, then the rest."""
+    seen, first, rest = set(), [], []
+    for a, b in items:
+        (rest if a in seen else first).append((a, b)); seen.add(a)
+    return first + rest
+
+
+def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col, long=False):
+    return f'''<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{E(h1)} – poster | Community Pages</title><meta name="robots" content="noindex,follow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+<style>{STYLE}</style></head>
+<body>{nav}
+<main class="wrap">
+<div class="no-print"><p class="small"><a href="/posters/">All posters</a></p>
+<h1>{E(h1)}</h1><p>A free poster and picture, made automatically from Community Pages and updated every day.</p>
+<p><button class="btn" type="button" onclick="window.print()">Print the poster</button>
+<a class="btn y" href="#square">Picture for Facebook</a></p>
+<p class="small">Something wrong or missing? Email hello@communitypages.org.uk and we'll fix it.</p>
+<p class="lab">A4 poster</p></div>
+<div class="poster{' long' if long else ''}" style="{size_vars(min(n, 40) if long else n)}">
+<div class="ph"><svg viewBox="0 0 64 64" aria-hidden="true">{RING}</svg><div><h2>{E(h1)}</h2><p>{E(sub)}</p></div></div>
+<div class="days{' one' if single_col else ''}">{''.join(day_blocks)}</div>
+<div class="pf"><span>{E(foot_left)}</span><span>communitypages.org.uk</span></div>
+</div>
+<div class="no-print"><p class="lab" id="square">Square picture for Facebook and Instagram</p>
+<p class="small">Take a screenshot of the square below and post it.</p>
+<div class="sq"><h2>{E(h1)}</h2><ul>{''.join(f'<li><span>{E(a)}</span>{E(b)}</li>' for a, b in spread(square_items)[:SQUARE_MAX])}</ul>
+<div class="f"><svg viewBox="0 0 64 64" aria-hidden="true">{RING}</svg>More at communitypages.org.uk</div></div></div>
+</main></body></html>
+'''
+
+
+def build(folder, items, today):
+    nav = topnav(open(os.path.join(folder, 'about', 'index.html')).read())
+    out = os.path.join(folder, 'posters')
+
+    def save(path, text):
+        d = os.path.join(out, path)
+        os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, 'index.html'), 'w').write(text)
+
+    links_b, links_g = [], []
+    week = [today + dt.timedelta(i) for i in range(7)]
+
+    # one poster per borough: everything on in the next 7 days
+    for borough, areas in BOROUGHS.items():
+        mine = [ev for ev, _ in items if ev.get('area') in areas]
+        blocks, square, n = [], [], 0
+        for d in week:
+            on = sorted((ev for ev in mine if occurs(ev, d)), key=lambda ev: (ev.get('start') or '', ev['title']))
+            if not on: continue
+            n += len(on) + 1
+            blocks.append(f'<div class="day"><h3>{d.strftime("%A %-d %B")}</h3>' + ''.join(row(time_text(ev).split('–')[0], ev) for ev in on) + '</div>')
+            free = [ev for ev in on if ev.get('cost') == 'Free'] or on
+            square.append((d.strftime('%a'), f'{short_title(free[0])}, {place(free[0])}'))
+        sub = f'Free and £5-and-under activities · {week[0].strftime("%-d %b")} – {week[-1].strftime("%-d %b %Y")}'
+        s = slug(borough)
+        save(s, page(nav, f'/posters/{s}/', f'This week in {borough}', sub, blocks, n, 'Check with the group before you go', square, False, long=True))
+        links_b.append(f'<a href="/posters/{s}/">{E(borough)}</a>')
+
+    # one poster per group (by organiser name)
+    groups = {}
+    for ev, nd in items:
+        if ev.get('org'): groups.setdefault(ev['org'].strip(), []).append((ev, nd))
+    used = set()
+    for org in sorted(groups, key=str.lower):
+        evs = groups[org]
+        s = slug(org) or 'group'
+        while s in used: s += '-2'
+        used.add(s)
+        regular = [ev for ev, _ in evs if ev.get('rule')]
+        oneoff = sorted([(ev, nd) for ev, nd in evs if not ev.get('rule') and nd <= today + dt.timedelta(weeks=ONEOFF_WEEKS)],
+                        key=lambda x: (x[1], x[0].get('start') or ''))
+        if not regular and not oneoff: continue
+        venues = {place(ev) for ev, _ in evs}
+        many = len(venues) > 1
+        blocks, square, n = [], [], 0
+        for code in DAYS:
+            day = sorted((ev for ev in regular if code in (ev['rule'].get('byday') or [])),
+                         key=lambda ev: (ev.get('start') or '', ev['title']))
+            if not day: continue
+            n += len(day) + 1
+            rows = ''
+            for ev in day:
+                r = ev['rule']
+                when = time_text(ev).split('–')[0]
+                if r.get('freq') == 'monthly' or (r.get('interval') or 1) > 1:
+                    ev = dict(ev, title=short_title(ev) + ' (' + rule_text(r).lower() + ')')
+                rows += row(when, ev, many)
+                square.append((DAYNAME[code][:3], short_title(ev)))
+            blocks.append(f'<div class="day"><h3>{DAYNAME[code]}s</h3>{rows}</div>')
+        if oneoff:
+            n += len(oneoff) + 1
+            blocks.append('<div class="day"><h3>Coming up</h3>' + ''.join(
+                row(nd.strftime('%a %-d %b'), ev, many) for ev, nd in oneoff) + '</div>')
+            square += [(nd.strftime('%-d %b'), short_title(ev)) for ev, nd in oneoff]
+        where = '' if many else next(iter(venues))
+        sub = (where + ' · ' if where else '') + 'Everyone welcome'
+        save(f'group/{s}', page(nav, f'/posters/group/{s}/', org, sub, blocks, n, checked_line([e for e, _ in evs]), square, n <= 12))
+        links_g.append(f'<a href="/posters/group/{s}/" data-n="{E(org.lower())}">{E(org)}</a>')
+
+    index = f'''<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free posters | Community Pages</title><meta name="robots" content="noindex,follow"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+<style>{STYLE}</style></head><body>{nav}<main class="wrap">
+<h1>Free posters and pictures</h1>
+<p>Every borough and every group listed on Community Pages gets a free A4 poster and a square picture for Facebook, made automatically and updated every day.</p>
+<p class="lab">This week in your borough</p><div class="list">{''.join(links_b)}</div>
+<p class="lab">Find your group ({len(links_g)})</p>
+<input id="q" type="search" placeholder="Type your group's name" aria-label="Search groups">
+<div class="list" id="groups">{''.join(links_g)}</div>
+</main><script>{{const q=document.getElementById('q'),a=[...document.querySelectorAll('#groups a')];
+q.addEventListener('input',()=>{{const v=q.value.trim().toLowerCase();a.forEach(x=>x.hidden=v&&!x.dataset.n.includes(v))}})}}</script></body></html>
+'''
+    os.makedirs(out, exist_ok=True)
+    open(os.path.join(out, 'index.html'), 'w').write(index)
+    return len(links_b), len(links_g)

@@ -4,7 +4,7 @@ Stops without changing anything if the calendar looks wrong (e.g. the feed came 
 """
 import argparse, contextlib, io, json, os, sys, tempfile
 sys.path.insert(0, os.path.dirname(__file__))
-import events as mcr_sync, search_info as seo_head, landing_pages, geocode
+import events as mcr_sync, search_info as seo_head, landing_pages, geocode, poster_pages
 import datetime as dt
 
 MAX_REMOVED_SHARE = 0.15   # refuse if more than 15% of listings would disappear in one go
@@ -76,6 +76,7 @@ open(a.page, 'w').write(home_data(split_data(new), items, dt.date.fromisoformat(
 d = os.path.dirname(os.path.abspath(a.page))
 extra = landing_pages.build(d, items, dt.date.fromisoformat(a.today))
 seo_head.write_extras(d, items, dt.date.fromisoformat(a.today), extra)
+poster_pages.build(d, items, dt.date.fromisoformat(a.today))   # /posters/ (hidden while being tested)
 
 # short report for the GitHub run page
 out = os.environ.get('GITHUB_STEP_SUMMARY')
