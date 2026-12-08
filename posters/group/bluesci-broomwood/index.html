@@ -71,13 +71,13 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 <p><b>Text to go with it</b></p>
 <textarea class="post" id="post" readonly>What&#x27;s on at BlueSCI Broomwood 👇
 
-Mondays: Women&#x27;s Dance Class 10:00, Play and Stay 10:00, Ukulele Singalong 11:00, Trafford Job Club 13:00, Table Tennis &amp; Pool 13:00, Time to Yarn 14:00
+Mondays: Play and Stay 10:00, Women&#x27;s Dance Class 10:00, Ukulele Singalong 11:00, Trafford Job Club 13:00, Table Tennis &amp; Pool 13:00, Time to Yarn 14:00
 Wednesdays: Crafternoons 13:00
 
 📍 Broomwood Community Wellbeing Centre, WA15
 Everyone welcome! More free and low-cost activities near you: communitypages.org.uk</textarea>
 <p><button class="btn y" type="button" id="copy">Copy the text</button> <span class="small" id="copied" aria-live="polite"></span></p></div>
-<script type="application/json" id="pic-data">{"name": "BlueSCI Broomwood", "where": "Broomwood Community Wellbeing Centre, WA15", "items": [["Mon", "Women's Dance Class", "10:00"], ["Wed", "Crafternoons", "13:00"], ["Mon", "Play and Stay", "10:00"], ["Mon", "Ukulele Singalong", "11:00"], ["Mon", "Trafford Job Club", "13:00"], ["Mon", "Table Tennis & Pool", "13:00"]], "web": "bluesci.org.uk/whats-on-bluesci  ·  07874 895507"}</script>
+<script type="application/json" id="pic-data">{"name": "BlueSCI Broomwood", "where": "Broomwood Community Wellbeing Centre, WA15", "items": [["Mon", "Play and Stay", "10:00"], ["Wed", "Crafternoons", "13:00"], ["Mon", "Women's Dance Class", "10:00"], ["Mon", "Ukulele Singalong", "11:00"], ["Mon", "Trafford Job Club", "13:00"], ["Mon", "Table Tennis & Pool", "13:00"]], "web": "bluesci.org.uk/whats-on-bluesci  ·  07874 895507"}</script>
 </main><script>{
 const D=JSON.parse(document.getElementById('pic-data')?.textContent||'null');
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.print=b.dataset.p;window.print()}));

@@ -72,13 +72,13 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 <textarea class="post" id="post" readonly>What&#x27;s on at Age UK Wigan Borough (Bright Days) 👇
 
 Mondays: Soup and Sandwich (50+) 11:00, Bright Days Music Cafe (50+) 14:00
-Wednesdays: Silver Choir (50+) 10:15, Jamming Session (50+) 13:00, PingPong Parkinson (50+) 13:00
+Wednesdays: Silver Choir (50+) 10:15, PingPong Parkinson (50+) 13:00, Jamming Session (50+) 13:00
 Thursdays: Hindley Ukulele Group (50+) 10:00, Seated Exercise Class, mixed (50+) 13:00, Bright Days Music Cafe (50+) 14:00
 Fridays: Seated Exercise Class, men&#x27;s (50+) 10:15, Bingo (50+) 13:00, PingPong Parkinson (50+) 13:30
 
 Everyone welcome! More free and low-cost activities near you: communitypages.org.uk</textarea>
 <p><button class="btn y" type="button" id="copy">Copy the text</button> <span class="small" id="copied" aria-live="polite"></span></p></div>
-<script type="application/json" id="pic-data">{"name": "Age UK Wigan Borough (Bright Days)", "where": "", "items": [["Mon", "Soup and Sandwich (50+)", "11:00"], ["Wed", "Silver Choir (50+)", "10:15"], ["Thu", "Hindley Ukulele Group (50+)", "10:00"], ["Fri", "Seated Exercise Class, men's (50+)", "10:15"], ["Mon", "Bright Days Music Cafe (50+)", "14:00"], ["Wed", "Jamming Session (50+)", "13:00"]], "web": "ageuk.org.uk/wiganborough  ·  01942 615880"}</script>
+<script type="application/json" id="pic-data">{"name": "Age UK Wigan Borough (Bright Days)", "where": "", "items": [["Mon", "Soup and Sandwich (50+)", "11:00"], ["Wed", "Silver Choir (50+)", "10:15"], ["Thu", "Hindley Ukulele Group (50+)", "10:00"], ["Fri", "Seated Exercise Class, men's (50+)", "10:15"], ["Mon", "Bright Days Music Cafe (50+)", "14:00"], ["Wed", "PingPong Parkinson (50+)", "13:00"]], "web": "ageuk.org.uk/wiganborough  ·  01942 615880"}</script>
 </main><script>{
 const D=JSON.parse(document.getElementById('pic-data')?.textContent||'null');
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.print=b.dataset.p;window.print()}));

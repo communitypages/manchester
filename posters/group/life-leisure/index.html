@@ -71,16 +71,16 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 <p><b>Text to go with it</b></p>
 <textarea class="post" id="post" readonly>What&#x27;s on at Life Leisure 👇
 
-Mondays: Pilates for Health 10:00, Brinnington Community Walk – Reddish Vale 10:30, Badminton (Monday) 10:30, Strength and Tone for Health 11:00, Walking Football (Monday) 12:30, Confidence Gym (Monday) 13:00, Table Tennis 13:00, Walking Tennis 13:00, Pickleball (Monday) 13:00, Supported Chair Based Exercise 13:30
-Tuesdays: Table Tennis (Tuesday) 10:00, Confidence Class 10:00, Confidence Cycle 10:30, Walking Hockey 11:30, Supported Chair Based Exercise (Tuesday) 11:30, Pilates for Health 12:15, Nordic Walking – Woodbank Park 13:00, Confidence Walk (Tuesday) 13:00, Confidence Gym (Tuesday) 13:30, Supported Chair Based Exercise 15:00
-Wednesdays: Walking Football (Wednesday) 10:00, Confidence Walk (Wednesday) 10:30, Supported Chair Based Exercise 11:00, Supported Chair Based Exercise (Wednesday) 12:30, Ladies Walking Football 13:00, Supported Chair Based Exercise 13:00, Pickleball (Wednesday) 14:00
+Mondays: Pilates for Health 10:00, Badminton (Monday) 10:30, Brinnington Community Walk – Reddish Vale 10:30, Strength and Tone for Health 11:00, Walking Football (Monday) 12:30, Walking Tennis 13:00, Confidence Gym (Monday) 13:00, Pickleball (Monday) 13:00, Table Tennis 13:00, Supported Chair Based Exercise 13:30
+Tuesdays: Confidence Class 10:00, Table Tennis (Tuesday) 10:00, Confidence Cycle 10:30, Supported Chair Based Exercise (Tuesday) 11:30, Walking Hockey 11:30, Pilates for Health 12:15, Confidence Walk (Tuesday) 13:00, Nordic Walking – Woodbank Park 13:00, Confidence Gym (Tuesday) 13:30, Supported Chair Based Exercise 15:00
+Wednesdays: Walking Football (Wednesday) 10:00, Confidence Walk (Wednesday) 10:30, Supported Chair Based Exercise 11:00, Supported Chair Based Exercise (Wednesday) 12:30, Supported Chair Based Exercise 13:00, Ladies Walking Football 13:00, Pickleball (Wednesday) 14:00
 Thursdays: Supported Chair Based Exercise 10:00, Walking Netball 10:30, Confidence Swim 10:40, Supported Chair Based Exercise 13:15, Confidence Class 13:30, Over 40s Walking Football 19:00
 Fridays: Badminton (Friday) 10:00, Pickleball (Friday morning) 10:30, Confidence Gym (Friday) 11:00, Pickleball (Friday) 12:15, Table Tennis (Friday) 13:00, Ladies No Strings Badminton 19:00
 Sundays: Walking Football (Sunday) 10:00
 
 Everyone welcome! More free and low-cost activities near you: communitypages.org.uk</textarea>
 <p><button class="btn y" type="button" id="copy">Copy the text</button> <span class="small" id="copied" aria-live="polite"></span></p></div>
-<script type="application/json" id="pic-data">{"name": "Life Leisure", "where": "", "items": [["Mon", "Pilates for Health", "10:00"], ["Tue", "Table Tennis (Tuesday)", "10:00"], ["Wed", "Walking Football (Wednesday)", "10:00"], ["Thu", "Supported Chair Based Exercise", "10:00"], ["Fri", "Badminton (Friday)", "10:00"], ["Sun", "Walking Football (Sunday)", "10:00"]], "web": "lifeleisure.net  ·  07800 764 879"}</script>
+<script type="application/json" id="pic-data">{"name": "Life Leisure", "where": "", "items": [["Mon", "Pilates for Health", "10:00"], ["Tue", "Confidence Class", "10:00"], ["Wed", "Walking Football (Wednesday)", "10:00"], ["Thu", "Supported Chair Based Exercise", "10:00"], ["Fri", "Badminton (Friday)", "10:00"], ["Sun", "Walking Football (Sunday)", "10:00"]], "web": "lifeleisure.net  ·  07800 764 879"}</script>
 </main><script>{
 const D=JSON.parse(document.getElementById('pic-data')?.textContent||'null');
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.print=b.dataset.p;window.print()}));

@@ -72,12 +72,12 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 <textarea class="post" id="post" readonly>What&#x27;s on at LINK Good Neighbours 👇
 
 Mondays: Trinity Friends Drop-In (55+) 11:00
-Wednesdays: LINK Arts &amp; Crafts (55+) 13:30, Coffee &amp; Computers (55+) 13:30
+Wednesdays: Coffee &amp; Computers (55+) 13:30, LINK Arts &amp; Crafts (55+) 13:30
 Fridays: LINK Lunch Club (55+) 10:30, Coffee &amp; Computers (55+) 13:30
 
 Everyone welcome! More free and low-cost activities near you: communitypages.org.uk</textarea>
 <p><button class="btn y" type="button" id="copy">Copy the text</button> <span class="small" id="copied" aria-live="polite"></span></p></div>
-<script type="application/json" id="pic-data">{"name": "LINK Good Neighbours", "where": "", "items": [["Mon", "Trinity Friends Drop-In (55+)", "11:00"], ["Wed", "LINK Arts & Crafts (55+)", "13:30"], ["Fri", "LINK Lunch Club (55+)", "10:30"], ["Wed", "Coffee & Computers (55+)", "13:30"], ["Fri", "Coffee & Computers (55+)", "13:30"]], "web": "manchester.placecal.org/partners/link-good-neighbours  ·  0161 225 1064"}</script>
+<script type="application/json" id="pic-data">{"name": "LINK Good Neighbours", "where": "", "items": [["Mon", "Trinity Friends Drop-In (55+)", "11:00"], ["Wed", "Coffee & Computers (55+)", "13:30"], ["Fri", "LINK Lunch Club (55+)", "10:30"], ["Wed", "LINK Arts & Crafts (55+)", "13:30"], ["Fri", "Coffee & Computers (55+)", "13:30"]], "web": "manchester.placecal.org/partners/link-good-neighbours  ·  0161 225 1064"}</script>
 </main><script>{
 const D=JSON.parse(document.getElementById('pic-data')?.textContent||'null');
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.print=b.dataset.p;window.print()}));

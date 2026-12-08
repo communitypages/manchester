@@ -71,7 +71,7 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 <p><b>Text to go with it</b></p>
 <textarea class="post" id="post" readonly>What&#x27;s on at Gorton Library 👇
 
-Mondays: Digital Skills drop-in 10:30, Tai Chi 13:00, Digital drop-in 13:00
+Mondays: Digital Skills drop-in 10:30, Digital drop-in 13:00, Tai Chi 13:00
 Tuesdays: Chair Exercise 13:00, Bobbins Knitting Group 14:00
 Thursdays: Coffee Morning 10:00, Storytime for under-5s (term time) 10:30
 Fridays: Storytime for under-5s (term time) 11:30
@@ -80,7 +80,7 @@ Saturdays: LEGO Club 11:00, Chess Club 13:00
 📍 Gorton Library, M18
 Everyone welcome! More free and low-cost activities near you: communitypages.org.uk</textarea>
 <p><button class="btn y" type="button" id="copy">Copy the text</button> <span class="small" id="copied" aria-live="polite"></span></p></div>
-<script type="application/json" id="pic-data">{"name": "Gorton Library", "where": "Gorton Library, M18", "items": [["Mon", "Digital Skills drop-in", "10:30"], ["Tue", "Chair Exercise", "13:00"], ["Thu", "Coffee Morning", "10:00"], ["Fri", "Storytime for under-5s (term time)", "11:30"], ["Sat", "LEGO Club", "11:00"], ["Mon", "Tai Chi", "13:00"]], "web": "manchester.placecal.org/partners/gorton-library  ·  0161 227 3737"}</script>
+<script type="application/json" id="pic-data">{"name": "Gorton Library", "where": "Gorton Library, M18", "items": [["Mon", "Digital Skills drop-in", "10:30"], ["Tue", "Chair Exercise", "13:00"], ["Thu", "Coffee Morning", "10:00"], ["Fri", "Storytime for under-5s (term time)", "11:30"], ["Sat", "LEGO Club", "11:00"], ["Mon", "Digital drop-in", "13:00"]], "web": "manchester.placecal.org/partners/gorton-library  ·  0161 227 3737"}</script>
 </main><script>{
 const D=JSON.parse(document.getElementById('pic-data')?.textContent||'null');
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.print=b.dataset.p;window.print()}));
