@@ -121,7 +121,7 @@ h2{font:800 22px/1.2 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif;margi
 h3{font-size:18px;margin:22px 0 6px}ul.ev{list-style:none;padding:0;margin:0}
 ul.ev li{background:#fff;border:1px solid #D6DED5;border-radius:12px;padding:12px 14px;margin:8px 0}
 ul.ev .t{font-weight:700}ul.ev .m{font-size:15px;color:#3D5650}ul.ev .i{font-size:15px;margin-top:4px}
-.btn{display:inline-block;background:#1C6B61;color:#fff;font-weight:700;text-decoration:none;border-radius:999px;padding:12px 22px;margin:4px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:48px;min-width:140px;background:#1C6B61;color:#fff;font:700 16px/1.2 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;border:0;text-decoration:none;border-radius:999px;padding:0 22px;margin:4px 6px 4px 0;cursor:pointer;vertical-align:middle}
 .lead{font-size:18px}.links{font-size:15px;line-height:1.9}
 footer{border-top:1px solid #D6DED5;margin-top:40px;padding-top:16px;font-size:15px;color:#56706A}
 @media print{.topnav,.btn,footer,.links{display:none!important}ul.ev li{break-inside:avoid}}'''

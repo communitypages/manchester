@@ -37,21 +37,30 @@ def web(u):
 
 
 def short_url(u):
-    return re.sub(r'^https?://(www\.)?', '', u).rstrip('/')
+    """Web address without https:// or www. Long page addresses are cut back to the site name so they fit."""
+    u = re.sub(r'^https?://(www\.)?', '', u).rstrip('/')
+    return u.split('/')[0] if len(u) > 32 and not u.startswith(('facebook.com', 'instagram.com')) else u
 
 
 def online_links(c):
-    """Buttons for the group's own website and socials, plus email and phone as text."""
+    """The group's contact details as a simple list: Website, Facebook, Email, Telephone, Instagram."""
     if not c: return ''
-    b = []
-    for key, label in (('website', 'Website'), ('facebook', 'Facebook'), ('instagram', 'Instagram'), ('other', 'More')):
-        u = web(c.get(key))
-        if u: b.append(f'<a class="btn" href="{E(u)}" rel="noopener" target="_blank">{label}</a>')
-    t = []
-    if (c.get('email') or '').strip(): t.append('Email: ' + E(c['email'].strip()))
-    if (c.get('phone') or '').strip(): t.append('Phone: ' + E(c['phone'].strip()))
-    if not b and not t: return ''
-    return '<p class="lab">Find them online</p><p>' + ''.join(b) + '</p>' + (f'<p>{" · ".join(t)}</p>' if t else '')
+    rows = []
+    for key, label in (('website', 'Website'), ('facebook', 'Facebook'), ('email', 'Email'), ('phone', 'Telephone'),
+                       ('instagram', 'Instagram'), ('other', 'More')):
+        v = (c.get(key) or '').strip()
+        if not v: continue
+        if key == 'email':
+            val = f'<a href="mailto:{E(v)}">{E(v)}</a>'
+        elif key == 'phone':
+            val = f'<a href="tel:{E(re.sub(r"[^0-9+]", "", v))}">{E(v)}</a>'
+        else:
+            u = web(v)
+            if not u: continue
+            val = f'<a href="{E(u)}" rel="noopener" target="_blank">{E(short_url(u))}</a>'
+        rows.append(f'<li><b>{label}:</b> {val}</li>')
+    if not rows: return ''
+    return '<ul class="contact-list">' + ''.join(rows) + '</ul>'
 
 
 RING = ''.join(f'<circle cx="{32 + 23 * c:.1f}" cy="{32 + 23 * s:.1f}" r="5.2" fill="#E3B52C"/>'
@@ -81,6 +90,7 @@ STYLE = '''*{box-sizing:border-box}body{margin:0;background:#F3F5EF;color:#15302
 h1{font:800 clamp(26px,5vw,36px)/1.1 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif;margin:8px 0 10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:48px;min-width:140px;background:#1C6B61;color:#fff;font:700 16px/1.2 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;border:0;text-decoration:none;border-radius:999px;padding:0 22px;margin:4px 6px 4px 0;cursor:pointer;vertical-align:middle}
 .btn.y{background:#E3B52C;color:#2A1F00}.lab{font-weight:700;margin:28px 0 8px}h2.lab{font-size:20px}.step{display:flex;align-items:center;gap:10px}.sn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:50%;background:#1C6B61;color:#fff;font-size:17px}
+.contact-list{list-style:none;padding:0;margin:0 0 14px}.contact-list li{margin:4px 0;overflow-wrap:anywhere}
 .howto{background:#fff;border:2px solid #1C6B61;border-radius:14px;padding:6px 20px 10px;margin:14px 0 18px;max-width:794px}.howto h2{font-size:22px;margin:12px 0 4px}.howto ol{padding-left:1.4em;margin:8px 0}.howto li{margin:6px 0}.howto a{color:#15302B}.small{font-size:15px;color:#3D5650}
 .poster{background:#fff;color:#15302B;width:100%;max-width:794px;aspect-ratio:210/297;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15)}
 .ph{background:#1C6B61;color:#fff;padding:5% 6% 4%;display:flex;gap:4%;align-items:center}.ph svg{width:13%;flex:none}
@@ -90,7 +100,7 @@ h1{font:800 clamp(26px,5vw,36px)/1.1 "Bricolage Grotesque","Segoe UI",system-ui,
 .day h3{margin:0 0 .3em;font-size:1.15em;color:#1C6B61;border-bottom:2px solid #E3B52C;padding-bottom:.15em}
 .ev{display:grid;grid-template-columns:4.6em 1fr auto;gap:.5em;padding:.2em 0}.ev .t,.ev .c{font-weight:700;white-space:nowrap}
 .ev.w{grid-template-columns:6.4em 1fr auto}.ev b{font-weight:700}.ev .v{display:block;color:#56706A}
-.pq{display:flex;align-items:center;gap:4%;padding:1% 6% 3%;font-size:clamp(11px,1.7vw,17px);line-height:1.35}.pq .qr{width:var(--qw,14%);flex:none}.pq>div:last-child{font-size:calc(1em*var(--qf,1))}.one{display:flex;flex-direction:column;justify-content:safe center}.pq svg{display:block;width:100%;height:auto}
+.pq{display:flex;align-items:center;gap:4%;padding:1% 6% 3%;font-size:clamp(11px,1.7vw,17px);line-height:1.35}.pq .qr{width:var(--qw,14%);flex:none}.pq>div:last-child{font-size:calc(1em*var(--qf,1))}.pq svg{display:block;width:100%;height:auto}
 .pf{background:#E3B52C;color:#2A1F00;padding:2.5% 6%;display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;font-weight:700;font-size:clamp(9px,1.3vw,14px)}
 .sq{background:#1C6B61;color:#fff;width:100%;max-width:540px;aspect-ratio:1;padding:7%;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,.15)}
 .sq h2{margin:0;font:800 clamp(22px,5vw,38px)/1.05 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
@@ -102,7 +112,7 @@ h1{font:800 clamp(26px,5vw,36px)/1.1 "Bricolage Grotesque","Segoe UI",system-ui,
 #q{font:inherit;font-size:16px;width:100%;max-width:420px;padding:12px 14px;border:2px solid #D6DED5;border-radius:12px}
 @media(max-width:600px){.list{columns:1}}
 @page{size:A4;margin:0}
-@media print{body{background:#fff}.pq{font-size:13pt}.long .pq{break-inside:avoid}.no-print,.topnav{display:none!important}.wrap{padding:0;max-width:none}
+@media print{body{background:#fff}.pf{font-size:11pt}.pq{font-size:13pt}.long .pq{break-inside:avoid}.no-print,.topnav{display:none!important}.wrap{padding:0;max-width:none}
 .poster{max-width:none;width:210mm;height:297mm;aspect-ratio:auto;box-shadow:none}.poster.long{height:auto;min-height:0;display:block}.long .day{break-inside:auto}.long h3{break-after:avoid}.long .ph,.long .pf{break-inside:avoid}.ev{break-inside:avoid}.days{font-size:var(--pfs,11.5pt)}}'''
 
 
@@ -162,7 +172,7 @@ def square_html(h1, square_items):
     return f'''<div class="no-print"><p class="lab" id="square">Square picture for Facebook and Instagram</p>
 <p class="small">Take a screenshot of the square below and post it.</p>
 <div class="sq"><h2>{E(h1)}</h2><ul>{''.join(f'<li><span>{E(a)}</span>{E(b)}</li>' for a, b in spread(square_items)[:SQUARE_MAX])}</ul>
-<div class="f"><svg viewBox="0 0 64 64" aria-hidden="true">{RING}</svg>More at communitypages.org.uk</div></div></div>'''
+<div class="f"><svg viewBox="0 0 64 64" aria-hidden="true">{RING}</svg>Find more activities near you on communitypages.org.uk</div></div></div>'''
 
 
 def spread(items):
@@ -204,7 +214,8 @@ def post_text(org, regular, oneoff, where):
         lines += ['', 'Coming up:'] + [f"{nd.strftime('%a %-d %b')}: {short_title(ev)} {time_text(ev).split('–')[0]}" for ev, nd in oneoff[:6]]
     lines.append('')
     if where: lines.append(f'📍 {where}')
-    lines.append('Everyone welcome! More free and low-cost activities near you: communitypages.org.uk')
+    lines.append('Everyone welcome!')
+    lines.append('Find more activities near you on communitypages.org.uk')
     return '\n'.join(lines)
 
 
@@ -222,7 +233,7 @@ input[type=file]{font:16px/1.2 "Atkinson Hyperlegible","Segoe UI",system-ui,sans
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:2% 2.5% 1.5%;font-size:clamp(7px,1vw,11px);line-height:1.25}
 .dh{font-weight:700;color:#1C6B61;text-align:center;padding:2px 0;border-bottom:2px solid #E3B52C}
 .cd{border:1px solid #D6DED5;min-height:7.4em;padding:3px 4px;overflow:hidden}.cd.out{background:#F3F5EF;border-color:#F3F5EF}
-.cd .dn{font-weight:700;font-size:1.25em;color:#1C6B61}.cd ul{list-style:none;margin:2px 0 0;padding:0}.cd li{margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cd .more{color:#56706A;font-style:italic}
+.cf{margin:0;padding:0 6mm 3mm;text-align:right;font-weight:700;font-size:13px;color:#15302B}.cd.off{background:#F3F5EF}.cd.off .dn{color:#9AABA6!important}.cd .dn{font-weight:700;font-size:1.25em;color:#1C6B61}.cd ul{list-style:none;margin:2px 0 0;padding:0}.cd li{margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cd .more{color:#56706A;font-style:italic}
 textarea.post{font-family:inherit;font-size:15px;line-height:1.5;width:100%;max-width:640px;min-height:220px;padding:12px;border:2px solid #D6DED5;border-radius:12px}
 canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10px 30px rgba(0,0,0,.15);margin:6px 0 10px}
 .pics{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}.pics>div{flex:1 1 260px;max-width:440px}
@@ -305,7 +316,7 @@ def group_extras(org, regular, oneoff, evs, today, where, contact):
     allev = [e for e, _ in evs]
     cals = ''.join(f'''<div class="cal"><div class="ph"><svg viewBox="0 0 64 64" aria-hidden="true">{RING}</svg>
 <div><h2>{E(org)} · {m.strftime('%B %Y')}</h2><p>{E(where + ' · ' if where else '')}Everyone welcome · <span class="cc">{E(poster_contact(contact)) or 'communitypages.org.uk'}</span></p></div></div>
-{month_calendar(allev, m)}</div>''' for m in (m1, m2))
+{month_calendar(allev, m)}<p class="cf">Find more activities near you on communitypages.org.uk</p></div>''' for m in (m1, m2))
     text = post_text(org, regular, oneoff, where)
     sq = [(DAYNAME[c][:3], short_title(ev), time_text(ev).split('–')[0]) for c in DAYS
           for ev in sorted((e for e in regular if c in (e['rule'].get('byday') or [])), key=lambda e: e.get('start') or '')]
@@ -315,9 +326,9 @@ def group_extras(org, regular, oneoff, evs, today, where, contact):
             'items': sq[:SQUARE_MAX], 'web': poster_contact(contact) or 'communitypages.org.uk', 'contactable': True,
             'many': len({place(e) for e in allev}) > 1, 'events': [ev_json(e) for e in allev]}
     return f'''<div class="no-print"><h2 class="lab" id="calendar">Or print a month calendar</h2>
-<p class="small">This month and next, with every session on its day. Prints on A4 landscape.</p>
+<p class="small">Every session on its day, for the dates you picked in step 1. With the weekly timetable it shows this month and next. Prints on A4 landscape.</p>
 <p><button class="btn" type="button" data-p="cal">Print the calendars</button></p></div>
-{cals}
+<div id="cals">{cals}</div>
 {social_section(org, slug(org), text, data)}'''
 
 
@@ -360,18 +371,21 @@ function wrap(x,t,w){const out=[];let line='';for(const word of t.split(' ')){co
 function ring(x,cx,cy,r,dot){x.fillStyle='#E3B52C';for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2;x.beginPath();x.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),dot,0,7);x.fill()}}
 function draw(id,H){const cv=document.getElementById(id);if(!cv||!D)return;const x=cv.getContext('2d'),W=1080,P=90,F='"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif',T='"Bricolage Grotesque","Segoe UI",system-ui,sans-serif';
 const B=BR();x.fillStyle=B.c1;x.fillRect(0,0,W,H);if(B.img){const im=B.img,s=Math.min(150/im.width,150/im.height),w=im.width*s,h=im.height*s;x.fillStyle='#fff';x.fillRect(W-240,75,180,180);x.drawImage(im,W-150-w/2,165-h/2,w,h)}else ring(x,W-150,150,52,13);
-let y=H>W?260:150;x.fillStyle=B.t1;x.font='800 '+(H>W?96:84)+'px '+T;
-for(const l of wrap(x,D.name,W-P*2-(H>W?0:150)).slice(0,3)){x.fillText(l,P,y+40);y+=(H>W?104:92)}
+let y=H>W?260:150;x.fillStyle=B.t1;const nw=W-P*2-(H>W?0:150);let nz=H>W?96:84,nl;
+for(;;nz-=4){x.font='800 '+nz+'px '+T;nl=wrap(x,D.name,nw);if(nl.length<=3||nz<=52)break}
+if(nl.length>3){nl=nl.slice(0,3);let t=nl[2];while(x.measureText(t+'…').width>nw)t=t.slice(0,-1);nl[2]=t.replace(/[\s,–-]+$/,'')+'…'}
+for(const l of nl){x.fillText(l,P,y+nz*.48);y+=nz*1.1}
 if(D.where){x.font='400 36px '+F;x.fillStyle=B.t1;x.fillText(wrap(x,D.where,W-P*2-(H>W||y>270?0:170))[0],P,y+30);y+=60}
-y+=H>W?80:40;const rows=D.items.slice(0,H>W?8:6),rh=(H-y-(H>W?300:190))/Math.max(rows.length,1),fs=H>W?Math.min(48,rh*.3):40;
+y+=H>W?80:40;const rows=D.items.slice(0,H>W?8:6),av=H-y-(H>W?300:(D.web&&D.web!=='communitypages.org.uk'?245:190)),rh=Math.min(av/Math.max(rows.length,1),H>W?230:150),fs=H>W?Math.min(48,rh*.3):40;
 for(const [d,t,tm] of rows){
 const story=H>W,tl=story?t:t+(tm&&tm!=='all day'?'  ·  '+tm:''),mw=W-P*2-170;
 x.fillStyle=B.dl;x.font='700 '+fs+'px '+F;x.fillText(d,P,y+rh*(story?.45:.62));x.fillStyle=B.t1;x.font='400 '+fs+'px '+F;
-let w=wrap(x,tl,mw),tx=w[0];if(w.length>1){while(x.measureText(tx+'…').width>mw)tx=tx.slice(0,-1);tx=tx.replace(/[\s–-]+$/,'')+'…'}
-x.fillText(tx,P+170,y+rh*(story?.45:.62));
-if(story&&tm&&tm!=='all day'){x.fillStyle=B.t1;x.font='400 '+Math.round(fs*.8)+'px '+F;x.fillText(tm,P+170,y+rh*.8)}y+=rh}
+const mx=story&&rh>=fs*3.4?2:1;let tw;if(!story&&tm&&tm!=='all day'&&x.measureText(tl).width>mw){const sf='  ·  '+tm;let tx=t;while(tx&&x.measureText(tx+'…'+sf).width>mw)tx=tx.slice(0,-1);tw=[tx.replace(/[\s,–-]+$/,'')+'…'+sf]}else{const w=wrap(x,tl,mw);tw=w.slice(0,mx);if(w.length>mx){let tx=tw[mx-1];while(x.measureText(tx+'…').width>mw)tx=tx.slice(0,-1);tw[mx-1]=tx.replace(/[\s,–-]+$/,'')+'…'}}
+const ty=y+rh*(story?.45:.62);tw.forEach((l,i)=>x.fillText(l,P+170,ty+i*fs*1.15));
+if(story&&tm&&tm!=='all day'){x.fillStyle=B.t1;x.font='400 '+Math.round(fs*.8)+'px '+F;x.fillText(tm,P+170,ty+(tw.length-1)*fs*1.15+fs*1.05)}y+=rh}
+const own=D.web&&D.web!=='communitypages.org.uk';if(own){let z=34;x.font='700 '+z+'px '+F;while(x.measureText('Find more activities near you on communitypages.org.uk').width>W-P*2&&z>22){z-=1;x.font='700 '+z+'px '+F}x.fillStyle=B.dl;x.fillText('Find more activities near you on communitypages.org.uk',P,H-150-(H>W?60:22))}
 x.fillStyle=B.c2;x.fillRect(0,H-150,W,150);x.fillStyle=B.t2;
-const parts=(D.web||'communitypages.org.uk').split('  ·  ');let fz=40,ls=[];
+const parts=(own?D.web:'Find more activities near you on communitypages.org.uk').split('  ·  ');let fz=40,ls=[];
 for(;fz>=24;fz-=2){x.font='700 '+fz+'px '+F;ls=[];let cur='';for(const q of parts){const s=cur?cur+'  ·  '+q:q;if(x.measureText(s).width>W-P*2&&cur){ls.push(cur);cur=q}else cur=s}ls.push(cur);
 if(ls.length<=(fz>30?2:3)&&ls.every(l=>x.measureText(l).width<=W-P*2))break}
 const lh=fz*1.25;ls.forEach((l,i)=>x.fillText(l,P,H-75-(ls.length-1)*lh/2+i*lh+fz*.35));
@@ -404,7 +418,17 @@ return (+a===+b)?fmt(a,{weekday:'short',day:'numeric',month:'short'}):fmt(a,sm?{
 const DN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],ORD={1:'1st',2:'2nd',3:'3rd',4:'4th','-1':'last'};
 function note(r){if(!r)return'';if(r.freq==='monthly')return (r.pos||[1]).map(p=>ORD[p]||p).join(' and ')+' of the month';if((r.interval||1)>1)return 'every other week';return''}
 function evRow(time,e,w){return '<div class="ev'+(w?' w':'')+'"><span class="t">'+esc(time)+'</span><span><b>'+esc(e.t)+(note(e.r)?' ('+esc(note(e.r))+')':'')+'</b>'+(D.many?'<span class="v">'+esc(e.p)+'</span>':'')+'</span><span class="c">'+esc(e.c)+'</span></div>'}
-function show(a,b){if(!D)return;const days=[];for(let d=a;d<=b;d=add(d,1))days.push(d);
+const CL=document.getElementById('cals'),CAL0=CL&&CL.innerHTML;
+function calMonth(m,a,b){const ph=CL.querySelector('.ph');const h=ph?ph.outerHTML.replace(/<h2>[\s\S]*?<\/h2>/,'<h2>'+esc(D.name+' · '+fmt(m,{month:'long',year:'numeric'}))+'</h2>'):'';
+let cells='';const first=add(m,-((m.getDay()+6)%7)),last=new Date(m.getFullYear(),m.getMonth()+1,0);
+for(let d=first;d<=last||(d.getDay()+6)%7;d=add(d,1)){if(d.getMonth()!==m.getMonth()){cells+='<div class="cd out"></div>';continue}
+if(d<a||d>b){cells+='<div class="cd off"><span class="dn">'+d.getDate()+'</span></div>';continue}
+const on=D.events.filter(e=>occurs(e,d)).sort((x,y)=>(x.s||'').localeCompare(y.s||'')||x.t.localeCompare(y.t));
+let li=on.slice(0,5).map(e=>'<li><b>'+esc(e.s||'All day')+'</b> '+esc(e.t)+'</li>').join('');if(on.length>5)li+='<li class="more">+'+(on.length-5)+' more</li>';
+cells+='<div class="cd"><span class="dn">'+d.getDate()+'</span><ul>'+li+'</ul></div>'}
+return '<div class="cal">'+h+'<div class="grid">'+DN.map(x=>'<div class="dh">'+x.slice(0,3)+'</div>').join('')+cells+'</div><p class="cf">Find more activities near you on communitypages.org.uk</p></div>'}
+function cals(a,b){if(!CL||!D||D.kind!=='group')return;let html='';for(let m=new Date(a.getFullYear(),a.getMonth(),1);m<=b;m=new Date(m.getFullYear(),m.getMonth()+1,1))html+=calMonth(m,a,b);CL.innerHTML=html}
+function show(a,b){if(!D)return;cals(a,b);const days=[];for(let d=a;d<=b;d=add(d,1))days.push(d);
 // repeating activities that run at least once in the chosen dates, shown by day of the week; one-offs listed by date
 const byDay=DY.map(()=>[]),seen=DY.map(()=>new Set()),once=[];
 for(const d of days){const wd=(d.getDay()+6)%7;for(const e of D.events){if(!occurs(e,d))continue;
@@ -423,9 +447,9 @@ DA.innerHTML=blocks||'<p>Nothing is on for these dates.</p>';DA.className='days'
 PO.className='poster'+(n>45||D.kind==='area'?' long':'');PO.setAttribute('style',sizeVars(Math.min(n,n>45?40:n)));
 SU.textContent=(D.base?D.base+' · ':'')+rt;
 D.items=first.concat(rest).slice(0,8);D.where=rt+(D.kind==='group'&&D.base?' · '+D.base:'');
-setBase(D.headline+', '+rt+' 👇\n\n'+(lines.join('\n')||'Nothing on for these dates.')+'\n\n'+(D.kind==='group'&&D.base?'📍 '+D.base+'\n':'')+'Everyone welcome! More free and low-cost activities near you: communitypages.org.uk');
+setBase(D.headline+', '+rt+' 👇\n\n'+(lines.join('\n')||'Nothing on for these dates.')+'\n\n'+(D.kind==='group'&&D.base?'📍 '+D.base+'\n':'')+'Everyone welcome!\nFind more activities near you on communitypages.org.uk');
 document.getElementById('from').value=iso(a);document.getElementById('to').value=iso(b);redraw()}
-function weekly(){Object.assign(D,{items:orig.items,where:orig.where});DA.innerHTML=orig.days;DA.className=orig.one;PO.className=orig.cls;PO.setAttribute('style',orig.style);SU.textContent=orig.sub;setBase(orig.text);
+function weekly(){if(CL)CL.innerHTML=CAL0;Object.assign(D,{items:orig.items,where:orig.where});DA.innerHTML=orig.days;DA.className=orig.one;PO.className=orig.cls;PO.setAttribute('style',orig.style);SU.textContent=orig.sub;setBase(orig.text);
 document.getElementById('from').value='';document.getElementById('to').value='';redraw()}
 const today=new Date(),T0=new Date(today.getFullYear(),today.getMonth(),today.getDate());
 function pick(k){document.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.range===k));document.getElementById('range-msg').textContent='';
@@ -460,16 +484,15 @@ def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col,
 <body>{nav}
 <main class="wrap">
 <div class="no-print"><p class="small"><a href="/posters/">All posters</a></p>
-<h1>{E(h1)}</h1>{badge}<p>A free poster and picture, made automatically from Community Pages and updated every day.</p>
+<h1>{E(h1)}</h1>{badge}{online_links(contact)}
 {howto}{f'<p>{buttons}</p>' if buttons else ''}
-{online_links(contact)}
 {'' if contact_ui else '<p class="small">Something wrong or missing? Email hello@communitypages.org.uk and we&#8217;ll fix it.</p>'}
 <p class="lab">{'Make your poster' if contact_ui else 'A4 poster'}</p></div>
 {picker_html(weekly, contact, contact_ui) if extras else ''}
 <div class="poster{' long' if long else ''}" style="{size_vars(min(n, 40) if long else n)}">
 <div class="ph"><svg viewBox="0 0 64 64" aria-hidden="true">{RING}</svg><div><h2>{E(h1)}</h2><p>{E(sub)}</p></div></div>
 <div class="days{' one' if single_col else ''}">{''.join(day_blocks)}</div>
-<div class="pq"><div class="qr">{QR}</div><div><b>Scan for more activities near you</b><br>communitypages.org.uk</div></div>
+<div class="pq"><div class="qr">{QR}</div><div><b>Find more activities near you on communitypages.org.uk</b><br>Scan the code to go straight there</div></div>
 <div class="pf"><span>{E('' if foot_left.startswith('Not yet') else foot_left)}</span><span id="pf-contact">{E(poster_contact(contact)) or 'communitypages.org.uk'}</span></div>
 </div>
 {PRINT_STEP if contact_ui else ''}{extras or square_html(h1, square_items)}
@@ -555,10 +578,10 @@ def build(folder, items, today):
 
     index = f'''<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Free posters | Community Pages</title><meta name="robots" content="noindex,follow"><link rel="icon" href="/favicon.ico" sizes="any">
+<title>Free posters, calendars and posts for groups | Community Pages</title><meta name="robots" content="noindex,follow"><link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
 <style>{STYLE}</style></head><body>{nav}<main class="wrap">
-<h1>Free posters and pictures</h1>
+<h1>Free posters, calendars and posts for groups</h1>
 <p>Every borough and every group listed on Community Pages gets a free A4 poster, and every group also gets a printable calendar and social media posts, made automatically and updated every day.</p>
 <p class="lab">This week in your borough</p><div class="list">{''.join(links_b)}</div>
 <p class="lab">Find your group ({len(links_g)})</p>
