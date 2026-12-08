@@ -111,13 +111,13 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 <p><b>Text to go with it</b></p>
 <textarea class="post" id="post">What&#x27;s on at Global Grooves at The Vale 👇
 
-Saturdays: Crafty Saturday 10:00, Our Space garden group 10:00
+Saturdays: Our Space garden group 10:00, Crafty Saturday 10:00
 
 📍 The Vale, OL5
 Everyone welcome!
 Find more activities near you on communitypages.org.uk</textarea>
 <p><button class="btn y" type="button" id="copy">Copy the text</button> <span class="small" id="copied" aria-live="polite"></span></p></div>
-<script type="application/json" id="pic-data">{"kind": "group", "name": "Global Grooves at The Vale", "headline": "What's on at Global Grooves at The Vale", "base": "The Vale, OL5", "where": "The Vale, OL5", "items": [["Sat", "Crafty Saturday", "10:00"], ["Sat", "Our Space garden group", "10:00"]], "web": "the-vale.co.uk  ·  01457 238089", "contactable": true, "many": false, "events": [{"t": "Crafty Saturday", "s": "10:00", "c": "Free", "p": "The Vale, OL5", "d": "2026-11-14", "ed": null, "r": {"freq": "weekly", "byday": ["SA"]}}, {"t": "Our Space garden group", "s": "10:00", "c": "Free", "p": "The Vale, OL5", "d": "2026-11-14", "ed": null, "r": {"freq": "weekly", "byday": ["SA"]}}]}</script>
+<script type="application/json" id="pic-data">{"kind": "group", "name": "Global Grooves at The Vale", "headline": "What's on at Global Grooves at The Vale", "base": "The Vale, OL5", "where": "The Vale, OL5", "items": [["Sat", "Our Space garden group", "10:00"], ["Sat", "Crafty Saturday", "10:00"]], "web": "the-vale.co.uk  ·  01457 238089", "contactable": true, "many": false, "events": [{"t": "Our Space garden group", "s": "10:00", "c": "Free", "p": "The Vale, OL5", "d": "2026-11-14", "ed": null, "r": {"freq": "weekly", "byday": ["SA"]}}, {"t": "Crafty Saturday", "s": "10:00", "c": "Free", "p": "The Vale, OL5", "d": "2026-11-14", "ed": null, "r": {"freq": "weekly", "byday": ["SA"]}}]}</script>
 </main><script>{
 const D=JSON.parse(document.getElementById('pic-data')?.textContent||'null');
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.print=b.dataset.p;window.print()}));
