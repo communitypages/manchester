@@ -76,6 +76,8 @@ h1{font:800 clamp(26px,5vw,36px)/1.1 "Bricolage Grotesque","Segoe UI",system-ui,
 .sq ul{list-style:none;margin:0;padding:0;font-size:clamp(12px,2.2vw,17px)}.sq li{padding:.35em 0;border-top:1px solid rgba(255,255,255,.25)}
 .sq li span{color:#E3B52C;font-weight:700;margin-right:.4em}.sq .f{display:flex;align-items:center;gap:10px;font-weight:700;font-size:clamp(12px,2vw,16px)}.sq .f svg{width:34px}
 .list{columns:2;column-gap:32px}.list a{display:block;padding:4px 0;break-inside:avoid}
+.tick{display:inline-block;background:#1C6B61;color:#fff;border-radius:50%;width:1.35em;height:1.35em;line-height:1.35em;text-align:center;font-weight:700;font-size:.8em;vertical-align:.1em}
+.ok{display:inline-block;background:#e5f4e4;border-radius:999px;padding:6px 14px;font-weight:700;margin:0 0 6px}
 #q{font:inherit;font-size:16px;width:100%;max-width:420px;padding:12px 14px;border:2px solid #D6DED5;border-radius:12px}
 @media(max-width:600px){.list{columns:1}}
 @page{size:A4;margin:0}
@@ -256,6 +258,7 @@ const dl=document.getElementById(id+'-dl');if(dl)dl.href=cv.toDataURL('image/png
 
 
 def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col, long=False, contact=None, extras=''):
+    badge = (f'<p class="ok"><span class="tick">✓</span> {E(foot_left)}</p>' if foot_left.startswith('Checked with the group') else '')
     return f'''<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(h1)} – {'poster, calendar and posts' if extras else 'poster'} | Community Pages</title><meta name="robots" content="noindex,follow">
@@ -265,7 +268,7 @@ def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col,
 <body>{nav}
 <main class="wrap">
 <div class="no-print"><p class="small"><a href="/posters/">All posters</a></p>
-<h1>{E(h1)}</h1><p>A free poster and picture, made automatically from Community Pages and updated every day.</p>
+<h1>{E(h1)}</h1>{badge}<p>A free poster and picture, made automatically from Community Pages and updated every day.</p>
 <p>{('<button class="btn" type="button" id="print-poster">Print the poster</button><a class="btn" href="#calendar">Printable calendar</a><a class="btn y" href="#social">Social media posts</a>') if extras else ('<button class="btn" type="button" onclick="window.print()">Print the poster</button><a class="btn y" href="#square">Picture for Facebook</a>')}</p>
 {online_links(contact)}
 <p class="small">Something wrong or missing? Email hello@communitypages.org.uk and we'll fix it.</p>
@@ -314,6 +317,7 @@ def build(folder, items, today):
     for ev, nd in items:
         if ev.get('org'): groups.setdefault(ev['org'].strip(), []).append((ev, nd))
     used = set()
+    n_ok = 0
     for org in sorted(groups, key=str.lower):
         evs = groups[org]
         s = slug(org) or 'group'
@@ -349,7 +353,10 @@ def build(folder, items, today):
         sub = (where + ' · ' if where else '') + 'Everyone welcome'
         save(f'group/{s}', page(nav, f'/posters/group/{s}/', org, sub, blocks, n, checked_line([e for e, _ in evs]), square, n <= 12, contact=directory.get(org.lower()),
                                 extras=group_extras(org, regular, oneoff, evs, today, where, directory.get(org.lower()))))
-        links_g.append(f'<a href="/posters/group/{s}/" data-n="{E(org.lower())}">{E(org)}</a>')
+        ok = any(e.get('checked') for e, _ in evs)
+        tick = '<span class="tick" title="This group has been in touch with us">✓</span> ' if ok else ''
+        links_g.append(f'<a href="/posters/group/{s}/" data-n="{E(org.lower())}">{tick}{E(org)}</a>')
+        n_ok += ok
 
     index = f'''<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -357,9 +364,10 @@ def build(folder, items, today):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
 <style>{STYLE}</style></head><body>{nav}<main class="wrap">
 <h1>Free posters and pictures</h1>
-<p>Every borough and every group listed on Community Pages gets a free A4 poster and a square picture for Facebook, made automatically and updated every day.</p>
+<p>Every borough and every group listed on Community Pages gets a free A4 poster, and every group also gets a printable calendar and social media posts, made automatically and updated every day.</p>
 <p class="lab">This week in your borough</p><div class="list">{''.join(links_b)}</div>
 <p class="lab">Find your group ({len(links_g)})</p>
+<p class="small"><span class="tick">✓</span> = the group has been in touch with us to confirm its details ({n_ok} groups).</p>
 <input id="q" type="search" placeholder="Type your group's name" aria-label="Search groups">
 <div class="list" id="groups">{''.join(links_g)}</div>
 </main><script>{{const q=document.getElementById('q'),a=[...document.querySelectorAll('#groups a')];
