@@ -6,7 +6,7 @@ Each page has an A4 poster (Print button) and a square picture for Facebook/Inst
 Rebuilt every day by build_site.py. Pages are hidden from search engines and the menu while being tested.
 """
 import os, re, csv, json, html as H, datetime as dt
-from search_info import COST_TEXT, DAYS, DAYNAME, occurs, time_text, rule_text
+from search_info import COST_TEXT, DAYS, DAYNAME, occurs, time_text, rule_text, has_time
 from landing_pages import BOROUGHS, slug, topnav
 
 E = H.escape
@@ -185,7 +185,9 @@ def post_text(org, regular, oneoff, where):
     return '\n'.join(lines)
 
 
-GROUP_STYLE = '''.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+GROUP_STYLE = '''.picker{background:#fff;border:1px solid #D6DED5;border-radius:14px;padding:4px 16px 8px;margin:0 0 16px;max-width:794px}
+.btn.sm{font-size:15px;padding:9px 16px;background:#E4EDE8;color:#15302B}.btn.sm[aria-pressed=true]{background:#1C6B61;color:#fff}
+.dates label{margin-right:12px;font-weight:700}.dates input{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #D6DED5;border-radius:10px}
 .cal{background:#fff;color:#15302B;width:100%;max-width:1123px;box-shadow:0 10px 30px rgba(0,0,0,.15);margin-bottom:22px}
 .cal .ph{padding:2.2% 3%}.cal .ph svg{width:6%}.cal .ph h2{font-size:clamp(18px,3vw,30px)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:2% 2.5% 1.5%;font-size:clamp(7px,1vw,11px);line-height:1.25}
@@ -201,6 +203,40 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 .cal{height:209mm;overflow:hidden}.grid{font-size:7.5pt;padding:4mm 6mm 3mm}.cd{min-height:0;height:24mm}.cal .ph{padding:5mm 8mm}}'''
 
 
+def ev_json(ev):
+    """What the page's date picker needs to work out which days an activity is on."""
+    return {'t': short_title(ev), 's': ev['start'] if has_time(ev) else '', 'c': cost(ev), 'p': place(ev),
+            'd': ev['date'], 'ed': ev.get('endDate'), 'r': ev.get('rule')}
+
+
+def picker_html(weekly):
+    w = '<button class="btn sm" type="button" data-range="weekly" aria-pressed="true">Weekly timetable</button>' if weekly else ''
+    return f'''<div class="no-print picker"><p class="lab" style="margin-top:8px">Dates to show on the poster and posts</p>
+<p>{w}<button class="btn sm" type="button" data-range="week"{'' if weekly else ' aria-pressed="true"'}>Next 7 days</button><button class="btn sm" type="button" data-range="next">The week after</button><button class="btn sm" type="button" data-range="month">Rest of this month</button></p>
+<p class="dates"><label>From <input type="date" id="from"></label> <label>To <input type="date" id="to"></label> <span class="small" id="range-msg" aria-live="polite"></span></p></div>'''
+
+
+def social_section(name, fname, text, data):
+    return f'''<div class="no-print"><h2 class="lab" id="social">Social media posts</h2>
+<div class="pics">
+<div><p><b>Square post</b> (Facebook, Instagram)</p><canvas class="pic" id="sq" width="1080" height="1080" aria-label="Square picture of the activities"></canvas>
+<a class="btn" id="sq-dl" download="{E(fname)}-square.png" href="#">Download picture</a></div>
+<div><p><b>Story</b> (Instagram, Facebook, WhatsApp status)</p><canvas class="pic" id="st" width="1080" height="1920" style="max-width:250px" aria-label="Tall story picture of the activities"></canvas>
+<a class="btn" id="st-dl" download="{E(fname)}-story.png" href="#">Download story</a></div>
+</div>
+<p><b>Text to go with it</b></p>
+<textarea class="post" id="post">{E(text)}</textarea>
+<p><button class="btn y" type="button" id="copy">Copy the text</button> <span class="small" id="copied" aria-live="polite"></span></p></div>
+<script type="application/json" id="pic-data">{json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')}</script>'''
+
+
+def area_extras(borough, mine, today):
+    data = {'kind': 'area', 'name': f'What\u2019s on in {borough}', 'headline': f'Free and low-cost things to do in {borough}',
+            'base': 'Free and £5-and-under activities', 'where': '', 'items': [], 'web': 'communitypages.org.uk',
+            'many': True, 'events': [ev_json(ev) for ev in mine]}
+    return social_section(borough, f'{slug(borough)}-this-week', '', data)
+
+
 def group_extras(org, regular, oneoff, evs, today, where, contact):
     """The extra parts of a group's page: two printable month calendars and the social media section."""
     m1 = today.replace(day=1)
@@ -214,22 +250,14 @@ def group_extras(org, regular, oneoff, evs, today, where, contact):
           for ev in sorted((e for e in regular if c in (e['rule'].get('byday') or [])), key=lambda e: e.get('start') or '')]
     sq = [x for i, x in enumerate(sq) if x[0] not in {y[0] for y in sq[:i]}] + [x for i, x in enumerate(sq) if x[0] in {y[0] for y in sq[:i]}]
     sq += [(nd.strftime('%-d %b'), short_title(ev), time_text(ev).split('–')[0]) for ev, nd in oneoff]
-    data = json.dumps({'name': org, 'where': where, 'items': sq[:SQUARE_MAX], 'web': poster_contact(contact)}, ensure_ascii=False).replace('<', '\\u003c')
+    data = {'kind': 'group', 'name': org, 'headline': f"What's on at {org}", 'base': where, 'where': where,
+            'items': sq[:SQUARE_MAX], 'web': poster_contact(contact) or 'communitypages.org.uk',
+            'many': len({place(e) for e in allev}) > 1, 'events': [ev_json(e) for e in allev]}
     return f'''<div class="no-print"><h2 class="lab" id="calendar">Printable calendar</h2>
 <p class="small">This month and next, with every session on its day. Prints on A4 landscape.</p>
 <p><button class="btn" type="button" data-p="cal">Print the calendars</button></p></div>
 {cals}
-<div class="no-print"><h2 class="lab" id="social">Social media posts</h2>
-<div class="pics">
-<div><p><b>Square post</b> (Facebook, Instagram)</p><canvas class="pic" id="sq" width="1080" height="1080" aria-label="Square picture of this group's activities"></canvas>
-<a class="btn" id="sq-dl" download="{E(slug(org))}-square.png" href="#">Download picture</a></div>
-<div><p><b>Story</b> (Instagram, Facebook, WhatsApp status)</p><canvas class="pic" id="st" width="1080" height="1920" style="max-width:250px" aria-label="Tall story picture of this group's activities"></canvas>
-<a class="btn" id="st-dl" download="{E(slug(org))}-story.png" href="#">Download story</a></div>
-</div>
-<p><b>Text to go with it</b></p>
-<textarea class="post" id="post" readonly>{E(text)}</textarea>
-<p><button class="btn y" type="button" id="copy">Copy the text</button> <span class="small" id="copied" aria-live="polite"></span></p></div>
-<script type="application/json" id="pic-data">{data}</script>'''
+{social_section(org, slug(org), text, data)}'''
 
 
 PIC_JS = r'''<script>{
@@ -253,11 +281,54 @@ x.fillText(tx,P+170,y+rh*(story?.45:.62));
 if(story&&tm&&tm!=='all day'){x.fillStyle='#E4EDE8';x.font='400 '+Math.round(fs*.8)+'px '+F;x.fillText(tm,P+170,y+rh*.8)}y+=rh}
 x.fillStyle='#E3B52C';x.fillRect(0,H-150,W,150);x.fillStyle='#2A1F00';x.font='700 40px '+F;x.fillText(D.web||'communitypages.org.uk',P,H-62);
 const dl=document.getElementById(id+'-dl');if(dl)dl.href=cv.toDataURL('image/png')}
-(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{draw('sq',1080);draw('st',1920)});
+const redraw=()=>{draw('sq',1080);draw('st',1920)};
+const DY=['MO','TU','WE','TH','FR','SA','SU'],pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),parse=s=>{const [y,m,dd]=s.split('-').map(Number);return new Date(y,m-1,dd)};
+function occurs(ev,d){const s=iso(d),r=ev.r;if(!r)return ev.d<=s&&s<=(ev.ed||ev.d);if(s<ev.d||(r.until&&s>r.until))return false;
+if(!(r.byday||[]).includes(DY[(d.getDay()+6)%7]))return false;
+if((r.interval||1)>1){const d0=parse(ev.d),m0=add(d0,-((d0.getDay()+6)%7)),m1=add(d,-((d.getDay()+6)%7));if(Math.round((m1-m0)/864e5/7)%r.interval)return false}
+if(r.freq==='monthly'){const nth=Math.floor((d.getDate()-1)/7)+1,last=add(d,7).getMonth()!==d.getMonth();return (r.pos||[1]).some(p=>p===nth||(p===-1&&last))}return true}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
+function sizeVars(n){return n<=12?'--fs:clamp(11px,1.8vw,16px);--pfs:14pt':n<=24?'--fs:clamp(10px,1.5vw,14px);--pfs:12pt':n<=40?'--fs:clamp(9px,1.25vw,12.5px);--pfs:10.5pt':'--fs:clamp(8px,1.05vw,11px);--pfs:9pt'}
+const PO=document.querySelector('.poster'),DA=PO&&PO.querySelector('.days'),SU=PO&&PO.querySelector('.ph p'),TX=document.getElementById('post');
+const orig=D&&{days:DA.innerHTML,sub:SU.textContent,text:TX.value,items:D.items,where:D.where,style:PO.getAttribute('style'),cls:PO.className,one:DA.className};
+function rangeText(a,b){const sm=a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear();
+return (+a===+b)?fmt(a,{weekday:'short',day:'numeric',month:'short'}):fmt(a,sm?{day:'numeric'}:{day:'numeric',month:'short'})+' – '+fmt(b,{day:'numeric',month:'short',year:'numeric'})}
+function show(a,b){if(!D)return;const days=[];for(let d=a;d<=b;d=add(d,1))days.push(d);
+let n=0,blocks='',items=[],first=[],lines=[];
+for(const d of days){const on=D.events.filter(e=>occurs(e,d)).sort((x,y)=>(x.s||'').localeCompare(y.s||'')||x.t.localeCompare(y.t));if(!on.length)continue;n+=on.length+1;
+blocks+='<div class="day"><h3>'+esc(fmt(d,{weekday:'long',day:'numeric',month:'long'}))+'</h3>'+on.map(e=>'<div class="ev"><span class="t">'+esc(e.s||'All day')+'</span><span><b>'+esc(e.t)+'</b>'+(D.many?'<span class="v">'+esc(e.p)+'</span>':'')+'</span><span class="c">'+esc(e.c)+'</span></div>').join('')+'</div>';
+const lab=fmt(d,{weekday:'short',day:'numeric'});on.forEach((e,i)=>(i?items:first).push([lab,D.kind==='area'?e.t+', '+e.p:e.t,e.s]));
+lines.push(fmt(d,{weekday:'short',day:'numeric',month:'short'})+': '+on.slice(0,8).map(e=>e.t+(e.s?' '+e.s:'')+(D.kind==='area'?' ('+e.p+')':'')).join(', ')+(on.length>8?' and more':''))}
+const rt=rangeText(a,b);
+DA.innerHTML=blocks||'<p>Nothing is on for these dates.</p>';DA.className='days'+(n<=12&&D.kind==='group'?' one':'');
+PO.className='poster'+(n>45||D.kind==='area'?' long':'');PO.setAttribute('style',sizeVars(Math.min(n,n>45?40:n)));
+SU.textContent=(D.base?D.base+' · ':'')+rt;
+D.items=first.concat(items).slice(0,8);D.where=rt+(D.kind==='group'&&D.base?' · '+D.base:'');
+TX.value=D.headline+', '+rt+' 👇\n\n'+(lines.join('\n')||'Nothing on for these dates.')+'\n\n'+(D.kind==='group'&&D.base?'📍 '+D.base+'\n':'')+'Everyone welcome! More free and low-cost activities near you: communitypages.org.uk';
+document.getElementById('from').value=iso(a);document.getElementById('to').value=iso(b);redraw()}
+function weekly(){Object.assign(D,{items:orig.items,where:orig.where});DA.innerHTML=orig.days;DA.className=orig.one;PO.className=orig.cls;PO.setAttribute('style',orig.style);SU.textContent=orig.sub;TX.value=orig.text;
+document.getElementById('from').value='';document.getElementById('to').value='';redraw()}
+const today=new Date(),T0=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+function pick(k){document.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.range===k));document.getElementById('range-msg').textContent='';
+if(k==='weekly')weekly();else if(k==='week')show(T0,add(T0,6));else if(k==='next')show(add(T0,7),add(T0,13));else if(k==='month')show(T0,new Date(T0.getFullYear(),T0.getMonth()+1,0))}
+document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>pick(b.dataset.range)));
+['from','to'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',()=>{const f=document.getElementById('from').value,t=document.getElementById('to').value,m=document.getElementById('range-msg');
+if(!f||!t)return;const a=parse(f),b=parse(t);if(b<a){m.textContent='The end date is before the start date.';return}if((b-a)/864e5>62){m.textContent='Please pick 2 months or less.';return}
+m.textContent='';document.querySelectorAll('[data-range]').forEach(x=>x.setAttribute('aria-pressed','false'));show(a,b)})});
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{if(D&&D.kind==='area')pick('week');else redraw()});
 }</script>'''
 
 
-def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col, long=False, contact=None, extras=''):
+def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col, long=False, contact=None, extras='', weekly=True):
+    if extras:
+        buttons = ('<button class="btn" type="button" id="print-poster">Print the poster</button>'
+                   + ('<a class="btn" href="#calendar">Printable calendar</a>' if weekly else '')
+                   + '<a class="btn y" href="#social">Social media posts</a>')
+    else:
+        buttons = ('<button class="btn" type="button" onclick="window.print()">Print the poster</button>'
+                   '<a class="btn y" href="#square">Picture for Facebook</a>')
     badge = (f'<p class="ok"><span class="tick">✓</span> {E(foot_left)}</p>' if foot_left.startswith('Checked with the group') else '')
     return f'''<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -269,10 +340,11 @@ def page(nav, path, h1, sub, day_blocks, n, foot_left, square_items, single_col,
 <main class="wrap">
 <div class="no-print"><p class="small"><a href="/posters/">All posters</a></p>
 <h1>{E(h1)}</h1>{badge}<p>A free poster and picture, made automatically from Community Pages and updated every day.</p>
-<p>{('<button class="btn" type="button" id="print-poster">Print the poster</button><a class="btn" href="#calendar">Printable calendar</a><a class="btn y" href="#social">Social media posts</a>') if extras else ('<button class="btn" type="button" onclick="window.print()">Print the poster</button><a class="btn y" href="#square">Picture for Facebook</a>')}</p>
+<p>{buttons}</p>
 {online_links(contact)}
 <p class="small">Something wrong or missing? Email hello@communitypages.org.uk and we'll fix it.</p>
 <p class="lab">A4 poster</p></div>
+{picker_html(weekly) if extras else ''}
 <div class="poster{' long' if long else ''}" style="{size_vars(min(n, 40) if long else n)}">
 <div class="ph"><svg viewBox="0 0 64 64" aria-hidden="true">{RING}</svg><div><h2>{E(h1)}</h2><p>{E(sub)}</p></div></div>
 <div class="days{' one' if single_col else ''}">{''.join(day_blocks)}</div>
@@ -309,7 +381,8 @@ def build(folder, items, today):
             square.append((d.strftime('%a'), f'{short_title(free[0])}, {place(free[0])}'))
         sub = f'Free and £5-and-under activities · {week[0].strftime("%-d %b")} – {week[-1].strftime("%-d %b %Y")}'
         s = slug(borough)
-        save(s, page(nav, f'/posters/{s}/', f'This week in {borough}', sub, blocks, n, 'Check with the group before you go', square, False, long=True))
+        save(s, page(nav, f'/posters/{s}/', f'This week in {borough}', sub, blocks, n, 'Check with the group before you go', square, False, long=True,
+                       extras=area_extras(borough, mine, today), weekly=False))
         links_b.append(f'<a href="/posters/{s}/">{E(borough)}</a>')
 
     # one poster per group (by organiser name)
