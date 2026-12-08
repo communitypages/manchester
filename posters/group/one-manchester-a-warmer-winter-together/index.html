@@ -138,7 +138,7 @@ let y=H>W?260:150;x.fillStyle=B.t1;x.font='800 '+(H>W?96:84)+'px '+T;
 for(const l of wrap(x,D.name,W-P*2-(H>W?0:150)).slice(0,3)){x.fillText(l,P,y+40);y+=(H>W?104:92)}
 if(D.where){x.font='400 36px '+F;x.fillStyle=B.t1;x.fillText(wrap(x,D.where,W-P*2-(H>W||y>270?0:170))[0],P,y+30);y+=60}
 y+=H>W?80:40;const rows=D.items.slice(0,H>W?8:6),rh=(H-y-(H>W?300:190))/Math.max(rows.length,1),fs=H>W?Math.min(48,rh*.3):40;
-for(const [d,t,tm] of rows){x.strokeStyle=B.t1==='#fff'?'rgba(255,255,255,.25)':'rgba(0,0,0,.2)';x.lineWidth=2;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();
+for(const [d,t,tm] of rows){
 const story=H>W,tl=story?t:t+(tm&&tm!=='all day'?'  ·  '+tm:''),mw=W-P*2-170;
 x.fillStyle=B.dl;x.font='700 '+fs+'px '+F;x.fillText(d,P,y+rh*(story?.45:.62));x.fillStyle=B.t1;x.font='400 '+fs+'px '+F;
 let w=wrap(x,tl,mw),tx=w[0];if(w.length>1){while(x.measureText(tx+'…').width>mw)tx=tx.slice(0,-1);tx=tx.replace(/[\s–-]+$/,'')+'…'}
