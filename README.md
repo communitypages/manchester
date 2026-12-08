@@ -8,7 +8,7 @@ Run by Louise Fletcher. Contact: hello@communitypages.org.uk
 
 Every day at 5pm (UK winter time) GitHub rebuilds the site from the Community Pages Google Calendar. No AI is involved. See [scripts/README.md](scripts/README.md) for the details.
 
-To add or change an activity, edit the Google Calendar, not the files here. The home page, area, activity, Christmas, 50+, Kids, Women and poster pages are rebuilt automatically, so changes made to them by hand will be lost.
+To add or change an activity, edit the Google Calendar, not the files here. The home page, area, activity, Christmas, 50+, Family, Women, Music and poster pages are rebuilt automatically, so changes made to them by hand will be lost.
 
 ## What's here
 
@@ -16,7 +16,8 @@ To add or change an activity, edit the Google Calendar, not the files here. The 
 |---|---|
 | index.html | Home page (search). Its design and menu are kept; the listings are rebuilt daily. |
 | events.json | All current listings, rebuilt daily |
-| area/, activity/, christmas/, 50-plus/, kids/, women/ | Built automatically from the home page |
+| area/, activity/, christmas/, 50-plus/, family/, women/, music/ | Built automatically from the home page |
+| kids/ | Old address; sends people on to family/ |
 | about/, add/, how-to-use/, link-workers/, support/, privacy/, terms/ | Pages edited by hand |
 | map/ | Directory page (map of venues), shown as "Directory" in the menu |
 | posters/ | Printable posters and share pictures for each borough and group, rebuilt daily; "Free posters" in the menu, hidden from search engines |

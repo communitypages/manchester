@@ -30,6 +30,7 @@ def split_data(html):
     i = html.find(DATA_TAG) + len(DATA_TAG); j = html.find('</script>', i)
     data = json.loads(html[i:j])
     geocode.add_locations(data, os.path.dirname(DATA_FILE))
+    landing_pages.tag_pages(data, dt.date.fromisoformat(a.today))   # which special pages (50+, Family, Music…) each listing is on
     open(DATA_FILE, 'w').write(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
     return html[:i] + '[]' + html[j:]
 

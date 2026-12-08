@@ -111,6 +111,43 @@ def girls_kind(ev):
     return 'women'
 
 
+# Music page (/music/): everything in the "Music & singing" category, plus music nights, open mics, gigs, jams,
+# folk and jazz nights, choirs and drumming listed under other categories
+MUSIC = re.compile(r"\b(live music|music (night|session|club|jam)s?|open mic|gigs?|jam (night|session)s?|jazz|blues|"
+                   r"folk (club|session|night|music)|trad(itional)? (music )?session|acoustic|sing-?alongs?|singarounds?|karaoke|"
+                   r"choirs?|ukuleles?|concerts?|brass band|drumming|drum circle|samba band|orchestra)\b", re.I)
+MUSIC_IGNORE = re.compile(r"baby blues|winter blues|beat the blues|no (live )?music", re.I)
+MUSIC_CAT = 'Music & singing'
+
+
+def is_music(ev):
+    if ev.get('category') == MUSIC_CAT: return True
+    return bool(MUSIC.search(MUSIC_IGNORE.sub(' ', ev['title'] + ' ' + (ev.get('info') or ''))))
+
+
+def xmas_end(today):
+    return dt.date(today.year if today.month >= 7 else today.year - 1, 12, 31)
+
+
+# The special pages, in menu order: (address, label, test). Each listing shows which of these it is on.
+def special_pages(ev, today):
+    out = []
+    if today <= xmas_end(today) and is_xmas(ev): out.append('christmas')
+    if is_older(ev): out.append('50-plus')
+    if is_kids(ev): out.append('family')
+    if is_women(ev): out.append('women')
+    if is_music(ev): out.append('music')
+    return out
+
+
+def tag_pages(events, today):
+    """Adds 'pages' (e.g. ['50-plus', 'music']) to each listing, so the site can label it with the special pages it is on."""
+    for ev in events:
+        p = special_pages(ev, today)
+        if p: ev['pages'] = p
+        else: ev.pop('pages', None)
+
+
 def slug(s): return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 
 
@@ -235,7 +272,8 @@ SHARE_IMAGES = {
     '/women/': ('share-women.png', 'Community Pages: women\u2019s and girls\u2019 activities under \u00a35, near you across Greater Manchester.'),
     '/50-plus/': ('share-50-plus.png', 'Community Pages: 50+ activities near you. Free and \u00a35 and under across Greater Manchester.'),
     '/christmas/': ('share-christmas.png', 'Community Pages: Christmas activities near you. Free and \u00a35 and under across Greater Manchester.'),
-    '/kids/': ('share-kids.png', 'Community Pages: kids activities near you. Free and \u00a35 and under across Greater Manchester.'),
+    '/family/': ('share-family.png', 'Community Pages: family activities near you. Free and \u00a35 and under across Greater Manchester.'),
+    '/music/': ('share-music.png', 'Community Pages: music activities near you. Free and \u00a35 and under across Greater Manchester.'),
 }
 
 
@@ -297,6 +335,15 @@ def app_page(folder, path, title, desc, h1, intro, body, only, today):
     return s
 
 
+def redirect_page(to):
+    url = SITE + to.lstrip('/')
+    return (f'<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>Moved to {url}</title>'
+            f'<link rel="canonical" href="{url}"><meta name="robots" content="noindex">'
+            f'<meta http-equiv="refresh" content="0; url={to}">'
+            f'<script>location.replace("{to}"+location.search+location.hash)</script></head>'
+            f'<body><p>This page has moved to <a href="{to}">{url}</a>.</p></body></html>\n')
+
+
 def build(folder, items, today):
     """Writes the area and activity pages. Returns their paths (e.g. 'area/stockport/') for the sitemap."""
     nav = topnav(open(os.path.join(folder, 'about', 'index.html')).read())
@@ -333,7 +380,7 @@ def build(folder, items, today):
         save(path, app_page(folder, path, title, desc, heading, intro, listing(mine, show_area=True),
                             {'cat': cat, 'short': f'Free and low-cost {words} across {GM}.'}, today))
     # Christmas page
-    end = dt.date(today.year if today.month >= 7 else today.year - 1, 12, 31)
+    end = xmas_end(today)
     mine = [x for x in items if x[1] <= end and is_xmas(x[0])]
     oneoff = sorted([x for x in mine if not x[0].get('rule')], key=lambda x: (x[1], x[0].get('start', ''), x[0]['title']))
     regular = sorted([x for x in mine if x[0].get('rule')], key=lambda x: (day_key(x[0]), x[0].get('start', ''), x[0]['title']))
@@ -385,7 +432,7 @@ def build(folder, items, today):
                         'groups, Age UK and Good Neighbours activities, and dementia-friendly sessions. The age shown in each title is the group\u2019s own.',
                         '\n'.join(body), {'text': OLDER.pattern, 'org': OLDER_ORGS.pattern,
                                            'short': 'Free and low-cost groups for people aged 50 and over across Greater Manchester.'}, today))
-    # Kids page, grouped by borough
+    # Family page (/family/, was /kids/), grouped by borough
     mine = [x for x in items if is_kids(x[0])]
     body, jump = [], []
     for borough in BOROUGHS:
@@ -401,15 +448,18 @@ def build(folder, items, today):
         body.append('<p>Nothing is listed here at the moment. Know a free or low-cost group for children or families? '
                     '<a href="/add/">Tell us about it</a>.</p>')
     n = len(mine)
-    path = '/kids/'
-    save(path, app_page(folder, path, f'Free things to do with kids in {GM} – £5 and under | Community Pages',
+    path = '/family/'
+    save(path, app_page(folder, path, f'Free family activities in {GM} – things to do with kids, £5 and under | Community Pages',
                         f'{n} free, donation and £5-or-less activities for babies, children and teenagers across {GM}: stay and play, '
                         'baby and toddler groups, storytimes, Bookstart, youth groups and family events. Search by date and postcode. Updated daily.',
-                        f'Kids and family activities in {GM}',
+                        f'Family activities in {GM}',
                         f'{n} free, donation-based and £5-or-less activities for babies, children, teenagers and their families across {GM}: '
                         'stay and play, baby and toddler groups, storytimes, Bookstart Bear Club, youth groups and family events.',
                         '\n'.join(body), {'cat': KIDS_CAT, 'text': KIDS.pattern, 'title': KIDS_TITLE.pattern, 'ignore': KIDS_IGNORE.pattern,
                                            'short': 'Free and low-cost activities for babies, children, teenagers and families across Greater Manchester.'}, today))
+    # the old /kids/ address sends people on to /family/ (links on flyers and in old posts keep working)
+    os.makedirs(os.path.join(folder, 'kids'), exist_ok=True)
+    open(os.path.join(folder, 'kids', 'index.html'), 'w').write(redirect_page('/family/'))
     # Women and girls page: women's listings grouped by borough, then girls' groups in their own section
     mine = [x for x in items if is_women(x[0])]
     girls = [x for x in mine if girls_kind(x[0]) != 'women']
@@ -444,4 +494,29 @@ def build(folder, items, today):
                         '\n'.join(body), {'text': WOMEN.pattern, 'title': WOMEN_TITLE.pattern, 'ignore': WOMEN_IGNORE.pattern,
                                            'split': {'girls': GIRLS.pattern, 'notGirls': NOT_GIRLS.pattern, 'both': BOTH.pattern},
                                            'short': 'Free and low-cost groups and activities for women and girls across Greater Manchester.'}, today))
+    # Music page (/music/), grouped by borough
+    mine = [x for x in items if is_music(x[0])]
+    body, jump = [], []
+    for borough in BOROUGHS:
+        here = [x for x in mine if where.get(x[0].get('area')) == borough]
+        if not here: continue
+        regular = sorted([x for x in here if x[0].get('rule')], key=lambda x: (day_key(x[0]), x[0].get('start', ''), x[0]['title']))
+        oneoff = sorted([x for x in here if not x[0].get('rule')], key=lambda x: (x[1], x[0].get('start', ''), x[0]['title']))
+        jump.append(f'<a href="#{slug(borough)}">{H.escape(borough)} ({len(here)})</a>')
+        body.append(f'<h2 id="{slug(borough)}">{H.escape(borough)}</h2><ul class="ev">' + ''.join(item(*x, True) for x in regular + oneoff) + '</ul>')
+    if jump:
+        body.insert(0, '<p class="links"><strong>Jump to:</strong> ' + ' · '.join(jump) + '</p>')
+    else:
+        body.append('<p>Nothing is listed here at the moment. Know a free or low-cost music night, choir or open mic? '
+                    '<a href="/add/">Tell us about it</a>.</p>')
+    n = len(mine)
+    path = '/music/'
+    save(path, app_page(folder, path, f'Free music nights, open mics and choirs in {GM} – £5 and under | Community Pages',
+                        f'{n} free, donation and £5-or-less music activities across {GM}: open mics, live music and jam nights, folk and jazz, '
+                        'community choirs, ukulele groups and drumming. Search by date and postcode. Updated daily.',
+                        f'Music in {GM}',
+                        f'{n} free, donation-based and £5-or-less music activities across {GM}: open mics, live music, jam sessions, folk and jazz nights, '
+                        'community choirs, singing groups, ukulele groups and drumming.',
+                        '\n'.join(body), {'cat': MUSIC_CAT, 'text': MUSIC.pattern, 'ignore': MUSIC_IGNORE.pattern,
+                                           'short': 'Free and low-cost music nights, open mics, choirs and music groups across Greater Manchester.'}, today))
     return written
