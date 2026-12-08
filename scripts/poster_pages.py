@@ -63,6 +63,87 @@ def online_links(c):
     return '<ul class="contact-list">' + ''.join(rows) + '</ul>'
 
 
+
+# Group names on the poster pages. Different spellings of the same group are merged here so each group has one
+# page. (The calendar itself isn't changed.) Add a line here to merge or rename a group.
+GROUP_NAMES = {
+    "42nd street (young people's mental health charity)": "42nd Street",
+    'age uk manchester (ageing well), in partnership with nhs greater manchester mental health': 'Age UK Manchester (Ageing Well)',
+    'bluesci support': 'BlueSCI Broomwood',
+    'times vary by age': 'BlueSCI Broomwood',
+    'coppice library gardening group': 'BlueSCI Coppice',
+    'bolton library and museum services': 'Bolton Libraries',
+    'bury hospice / bury libraries': 'Bury Libraries',
+    'carlton social and bowling club cic': 'Carlton Club',
+    'favour care digital help (funded by forever manchester)': 'Favour Care Digital Help',
+    'favour care digital help (funded by salford city council)': 'Favour Care Digital Help',
+    'favour care digital help (funded by the national lottery community fund)': 'Favour Care Digital Help',
+    'friends of chorlton park with unity arts': 'Friends of Chorlton Park',
+    'friends of victoria park stretford (fovps)': 'Friends of Victoria Park Stretford',
+    'islington mill / imaa wellbeing': 'Islington Mill',
+    'manchester adult education / talk english': 'Manchester Adult Education',
+    'manchester libraries (library live)': 'Manchester Libraries',
+    'moston brook project': 'Moston Brook Friends Group',
+    'ramblers wellbeing walks / be well wigan with wigan & leigh pensioners link': 'Ramblers Wellbeing Walks / Be Well Wigan',
+    'rochdale borough libraries / rochdale and district mind': 'Rochdale Borough Libraries',
+    'rochdale council at the burnside centre': 'Burnside Centre',
+    'salford city fc foundation / nhs': 'Salford City FC Foundation',
+    'salford city fc foundation / salford city council': 'Salford City FC Foundation',
+    'salford health improvement': 'Salford Health Improvement Connect',
+    'salford health improvement connect / salford city council': 'Salford Health Improvement Connect',
+    'station south': 'Station South CIC',
+    'stockroom (stockport libraries)': 'Stockport Libraries',
+    'stretford public hall (run by volunteers)': 'Stretford Public Hall',
+    'sunshine house / casa canto': 'Sunshine House',
+    'talk about it mate, at langworthy cornerstone': 'Talk About It Mate',
+    'the conservation volunteers (tcv manchester)': 'The Conservation Volunteers (TCV)',
+    'the conservation volunteers (tcv) / friends of marje kelly park': 'The Conservation Volunteers (TCV)',
+    'the monastery, with dj ged reek': 'The Monastery',
+    'the monastery green team': 'The Monastery',
+    'the sanctuary of peace and healing at the monastery': 'The Monastery',
+    'trafford carers & string of hearts': 'Trafford Carers Centre',
+    'walking mums club': 'Walking Mums Club CIC',
+    'zion people\'s centre': 'Zion Centre',
+    'cafe sorrel at zion centre': 'Zion Centre',
+    'organiser: wigan and leigh carers centre': 'Wigan and Leigh Carers Centre',
+    'run by carol barton at shevington youth club': 'Shevington Youth Club',
+    'move it or lose it class with engela van der walt (accredited instructor)': 'Move It or Lose It',
+    'esea contemporary (chinese art centre (mcr) cic)': 'Esea Contemporary',
+    'hale & district u3a': 'Hale & District U3A',
+    'proud2bparents': 'Proud2BParents',
+    'cyanlines (led by historian jonathan schofield)': 'CyanLines',
+    'friendly fridays (registered charity 1217229)': 'Friendly Fridays',
+    'heaton norris community centre (run by make a difference gm)': 'Heaton Norris Community Centre',
+    "levenshulme inspire with writer lucy edmiston (only human – supporting men's health)": 'Levenshulme Inspire',
+    'mileshyclub (funded by trafford live well)': 'MileShyClub',
+    'the centre of yes (well-being group / trauma recovery)': 'The Centre of Yes',
+    'the edge (with morgan andrew sean rigby)': 'The Edge',
+    "little lighthouse baby bank (st martin's with st francis', wythenshawe)": 'Little Lighthouse Baby Bank',
+    'sarelles at benchill community centre': 'Sarelles',
+    'upward frog at benchill community centre': 'Upward Frog',
+    'one manchester – a warmer winter together': 'One Manchester',
+}
+_SMALL = {'a', 'an', 'and', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'with', 'x'}
+
+
+def group_name(org):
+    """One tidy, capitalised name per group: merges spellings listed in GROUP_NAMES, then capitalises words."""
+    o = re.sub(r'\s+', ' ', org).strip()
+    o = GROUP_NAMES.get(o.lower(), o)
+    words = o.split(' ')
+    for i, w in enumerate(words):
+        m = re.match(r'^([("\'“‘]*)([a-z])(.*)$', w)
+        if m and (i == 0 or w.lower().strip('()') not in _SMALL):
+            words[i] = m.group(1) + m.group(2).upper() + m.group(3)
+    return ' '.join(words)
+
+
+def group_contact(directory, org, raw):
+    """The groups directory entry for a group, trying its tidy name first, then the names used in the calendar."""
+    for k in [org.lower()] + sorted(raw):
+        if directory.get(k): return directory[k]
+    return None
+
 RING = ''.join(f'<circle cx="{32 + 23 * c:.1f}" cy="{32 + 23 * s:.1f}" r="5.2" fill="#E3B52C"/>'
                for c, s in [(0, -1), (.588, -.809), (.951, -.309), (.951, .309), (.588, .809), (0, 1),
                             (-.588, .809), (-.951, .309), (-.951, -.309), (-.588, -.809)])
@@ -323,7 +404,7 @@ def group_extras(org, regular, oneoff, evs, today, where, contact):
     sq = [x for i, x in enumerate(sq) if x[0] not in {y[0] for y in sq[:i]}] + [x for i, x in enumerate(sq) if x[0] in {y[0] for y in sq[:i]}]
     sq += [(nd.strftime('%-d %b'), short_title(ev), time_text(ev).split('–')[0]) for ev, nd in oneoff]
     data = {'kind': 'group', 'name': org, 'headline': f"What's on at {org}", 'base': where, 'where': where,
-            'items': sq[:SQUARE_MAX], 'web': poster_contact(contact) or 'communitypages.org.uk', 'contactable': True,
+            'items': sq[:8], 'web': poster_contact(contact) or 'communitypages.org.uk', 'contactable': True,
             'many': len({place(e) for e in allev}) > 1, 'events': [ev_json(e) for e in allev]}
     return f'''<div class="no-print"><h2 class="lab" id="calendar">Or print a month calendar</h2>
 <p class="small">Every session on its day, for the dates you picked in step 1. With the weekly timetable it shows this month and next. Prints on A4 landscape.</p>
@@ -369,26 +450,42 @@ setLogo(cv.toDataURL('image/png'),brandChanged)};im.src=r.result};r.readAsDataUR
 const RS=document.getElementById('brand-reset');if(RS)RS.onclick=()=>{BS.c1='#1C6B61';BS.c2='#E3B52C';if(LG)LG.value='';setLogo('',brandChanged)};
 function wrap(x,t,w){const out=[];let line='';for(const word of t.split(' ')){const s=line?line+' '+word:word;if(x.measureText(s).width>w&&line){out.push(line);line=word}else line=s}if(line)out.push(line);return out}
 function ring(x,cx,cy,r,dot){x.fillStyle='#E3B52C';for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2;x.beginPath();x.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),dot,0,7);x.fill()}}
-function draw(id,H){const cv=document.getElementById(id);if(!cv||!D)return;const x=cv.getContext('2d'),W=1080,P=90,F='"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif',T='"Bricolage Grotesque","Segoe UI",system-ui,sans-serif';
-const B=BR();x.fillStyle=B.c1;x.fillRect(0,0,W,H);if(B.img){const im=B.img,s=Math.min(150/im.width,150/im.height),w=im.width*s,h=im.height*s;x.fillStyle='#fff';x.fillRect(W-240,75,180,180);x.drawImage(im,W-150-w/2,165-h/2,w,h)}else ring(x,W-150,150,52,13);
-let y=H>W?260:150;x.fillStyle=B.t1;const nw=W-P*2-(H>W?0:150);let nz=H>W?96:84,nl;
-for(;;nz-=4){x.font='800 '+nz+'px '+T;nl=wrap(x,D.name,nw);if(nl.length<=3||nz<=52)break}
-if(nl.length>3){nl=nl.slice(0,3);let t=nl[2];while(x.measureText(t+'…').width>nw)t=t.slice(0,-1);nl[2]=t.replace(/[\s,–-]+$/,'')+'…'}
-for(const l of nl){x.fillText(l,P,y+nz*.48);y+=nz*1.1}
-if(D.where){x.font='400 36px '+F;x.fillStyle=B.t1;x.fillText(wrap(x,D.where,W-P*2-(H>W||y>270?0:170))[0],P,y+30);y+=60}
-y+=H>W?80:40;const rows=D.items.slice(0,H>W?8:6),av=H-y-(H>W?300:(D.web&&D.web!=='communitypages.org.uk'?245:190)),rh=Math.min(av/Math.max(rows.length,1),H>W?230:150),fs=H>W?Math.min(48,rh*.3):40;
-for(const [d,t,tm] of rows){
-const story=H>W,tl=story?t:t+(tm&&tm!=='all day'?'  ·  '+tm:''),mw=W-P*2-170;
-x.fillStyle=B.dl;x.font='700 '+fs+'px '+F;x.fillText(d,P,y+rh*(story?.45:.62));x.fillStyle=B.t1;x.font='400 '+fs+'px '+F;
-const mx=story&&rh>=fs*3.4?2:1;let tw;if(!story&&tm&&tm!=='all day'&&x.measureText(tl).width>mw){const sf='  ·  '+tm;let tx=t;while(tx&&x.measureText(tx+'…'+sf).width>mw)tx=tx.slice(0,-1);tw=[tx.replace(/[\s,–-]+$/,'')+'…'+sf]}else{const w=wrap(x,tl,mw);tw=w.slice(0,mx);if(w.length>mx){let tx=tw[mx-1];while(x.measureText(tx+'…').width>mw)tx=tx.slice(0,-1);tw[mx-1]=tx.replace(/[\s,–-]+$/,'')+'…'}}
-const ty=y+rh*(story?.45:.62);tw.forEach((l,i)=>x.fillText(l,P+170,ty+i*fs*1.15));
-if(story&&tm&&tm!=='all day'){x.fillStyle=B.t1;x.font='400 '+Math.round(fs*.8)+'px '+F;x.fillText(tm,P+170,ty+(tw.length-1)*fs*1.15+fs*1.05)}y+=rh}
-const own=D.web&&D.web!=='communitypages.org.uk';if(own){let z=34;x.font='700 '+z+'px '+F;while(x.measureText('Find more activities near you on communitypages.org.uk').width>W-P*2&&z>22){z-=1;x.font='700 '+z+'px '+F}x.fillStyle=B.dl;x.fillText('Find more activities near you on communitypages.org.uk',P,H-150-(H>W?60:22))}
-x.fillStyle=B.c2;x.fillRect(0,H-150,W,150);x.fillStyle=B.t2;
-const parts=(own?D.web:'Find more activities near you on communitypages.org.uk').split('  ·  ');let fz=40,ls=[];
-for(;fz>=24;fz-=2){x.font='700 '+fz+'px '+F;ls=[];let cur='';for(const q of parts){const s=cur?cur+'  ·  '+q:q;if(x.measureText(s).width>W-P*2&&cur){ls.push(cur);cur=q}else cur=s}ls.push(cur);
-if(ls.length<=(fz>30?2:3)&&ls.every(l=>x.measureText(l).width<=W-P*2))break}
-const lh=fz*1.25;ls.forEach((l,i)=>x.fillText(l,P,H-75-(ls.length-1)*lh/2+i*lh+fz*.35));
+function fitLine(x,t,w){if(x.measureText(t).width<=w)return t;while(t&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t.replace(/[\s,·–-]+$/,'')+'…'}
+function draw(id,H){const cv=document.getElementById(id);if(!cv||!D)return;const x=cv.getContext('2d'),W=1080,P=80,story=H>W,F='"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif',T='"Bricolage Grotesque","Segoe UI",system-ui,sans-serif';
+const B=BR(),FM='Find more activities near you on communitypages.org.uk',own=D.web&&D.web!=='communitypages.org.uk',FW=W-P*2;
+x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle=B.c1;x.fillRect(0,0,W,H);
+// footer text first, so we know how tall the bar is
+let fl=[],fz=40;
+if(own){const parts=D.web.split('  ·  ');for(;fz>=26;fz-=2){x.font='700 '+fz+'px '+F;fl=[];let cur='';for(const q of parts){const s2=cur?cur+'  ·  '+q:q;if(x.measureText(s2).width>FW&&cur){fl.push(cur);cur=q}else cur=s2}fl.push(cur);if(fl.length<=2&&fl.every(l=>x.measureText(l).width<=FW))break}}
+const fm=own?(story?34:28):40,blk=(own?fl.length*fz*1.3:0)+fm*1.3,FH=Math.max(story?250:150,blk+(story?110:70));
+// logo or ring, top right
+const LS=story?180:130,LX=W-P-LS,LY=story?90:60;
+if(B.img){const im=B.img,s=Math.min((LS-20)/im.width,(LS-20)/im.height),w=im.width*s,h=im.height*s;x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(LX,LY,LS,LS,18):x.rect(LX,LY,LS,LS);x.fill();x.drawImage(im,LX+(LS-w)/2,LY+(LS-h)/2,w,h)}
+else{const r=LS*.36;x.fillStyle=B.c2;for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2;x.beginPath();x.arc(LX+LS/2+r*Math.cos(a),LY+LS/2+r*Math.sin(a),LS*.09,0,7);x.fill()}}
+// name: shrink to fit (3 lines max) beside the logo
+const nw=FW-LS-(story?90:80);let nz=story?100:72,nl,mn=story?3:2;
+for(;;nz-=4){x.font='800 '+nz+'px '+T;nl=wrap(x,D.name,nw);if(nl.length<=mn||nz<=(story?56:48))break}
+if(nl.length>3){nl=[nl[0],nl[1],fitLine(x,nl.slice(2).join(' '),nw)]}
+let y=LY+nz*.8;x.fillStyle=B.t1;for(const l of nl){x.fillText(l,P,y);y+=nz*1.04}
+y=Math.max(y-nz*1.04,LY+LS*.5);
+if(false){y+=story?62:48;x.font='400 '+(story?40:32)+'px '+F;x.globalAlpha=.9;x.fillText(fitLine(x,D.where,FW-(y<LY+LS?LS+40:0)),P,y);x.globalAlpha=1}
+y+=story?70:44;
+// rows from the top; stop before the footer and say how many more
+const rows=D.items,dw=story?150:125,tw=FW-dw,lim=H-FH-(story?40:24);let k=0;
+for(;k<rows.length;k++){const [d,t,tm]=rows[k],time=tm&&tm!=='all day'?tm:'',left=rows.length-k-1;let tl,need;
+if(story){x.font='700 46px '+F;tl=wrap(x,t,tw);if(tl.length>2)tl=[tl[0],fitLine(x,tl.slice(1).join(' '),tw)];need=(tl.length+(time?1:0))*54+44}else need=78;
+if(y+need>lim-(left?54:0)&&k)break;
+if(k){x.fillStyle=B.t1;x.globalAlpha=.2;x.fillRect(P,y,FW,2);x.globalAlpha=1}
+if(story){const base=y+60;x.fillStyle=B.dl;x.font='700 40px '+F;x.fillText(d,P,base);x.fillStyle=B.t1;x.font='700 46px '+F;tl.forEach((l,i)=>x.fillText(l,P+dw,base+i*54));
+if(time){x.font='400 38px '+F;x.globalAlpha=.85;x.fillText(time,P+dw,base+tl.length*54);x.globalAlpha=1}}
+else{const base=y+52;x.fillStyle=B.dl;x.font='700 36px '+F;x.fillText(d,P,base);x.font='400 36px '+F;const tmw=time?x.measureText(time).width+28:0;
+x.fillStyle=B.t1;if(time){x.globalAlpha=.85;x.textAlign='right';x.fillText(time,W-P,base);x.textAlign='left';x.globalAlpha=1}x.font='700 36px '+F;x.fillText(fitLine(x,t,tw-tmw),P+dw,base)}
+y+=need}
+if(k<rows.length){x.fillStyle=B.t1;x.font='400 '+(story?36:32)+'px '+F;x.globalAlpha=.85;x.fillText('and '+(rows.length-k)+' more',P+dw,y+(story?44:40));x.globalAlpha=1}
+// footer bar
+x.fillStyle=B.c2;x.fillRect(0,H-FH,W,FH);x.fillStyle=B.t2;let fy=H-FH+(FH-blk)/2;
+if(own){x.font='700 '+fz+'px '+F;fl.forEach(l=>{fy+=fz*1.1;x.fillText(fitLine(x,l,FW),P,fy);fy+=fz*.2});fy+=fm*.4}
+x.font=(own?'400 ':'700 ')+fm+'px '+F;let z=fm;while(x.measureText(FM).width>FW&&z>24){z--;x.font=(own?'400 ':'700 ')+z+'px '+F}fy+=z*1.05;x.fillText(FM,P,fy);
 const dl=document.getElementById(id+'-dl');if(dl)dl.href=cv.toDataURL('image/png')}
 const redraw=()=>{applyBrand();draw('sq',1080);draw('st',1920)};
 const DY=['MO','TU','WE','TH','FR','SA','SU'],pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -531,9 +628,12 @@ def build(folder, items, today):
         links_b.append(f'<a href="/posters/{s}/">{E(borough)}</a>')
 
     # one poster per group (by organiser name)
-    groups = {}
+    groups, raw = {}, {}
     for ev, nd in items:
-        if ev.get('org'): groups.setdefault(ev['org'].strip(), []).append((ev, nd))
+        if ev.get('org'):
+            name = group_name(ev['org'])
+            groups.setdefault(name, []).append((ev, nd))
+            raw.setdefault(name, set()).add(ev['org'].strip().lower())
     used = set()
     n_ok = 0
     for org in sorted(groups, key=str.lower):
@@ -569,13 +669,18 @@ def build(folder, items, today):
             square += [(nd.strftime('%-d %b'), short_title(ev)) for ev, nd in oneoff]
         where = '' if many else next(iter(venues))
         sub = (where + ' · ' if where else '') + 'Everyone welcome'
-        save(f'group/{s}', page(nav, f'/posters/group/{s}/', org, sub, blocks, n, checked_line([e for e, _ in evs]), square, n <= 12, contact=directory.get(org.lower()),
-                                extras=group_extras(org, regular, oneoff, evs, today, where, directory.get(org.lower())), contact_ui=True))
+        save(f'group/{s}', page(nav, f'/posters/group/{s}/', org, sub, blocks, n, checked_line([e for e, _ in evs]), square, n <= 12, contact=group_contact(directory, org, raw.get(org, ())),
+                                extras=group_extras(org, regular, oneoff, evs, today, where, group_contact(directory, org, raw.get(org, ()))), contact_ui=True))
         ok = any(e.get('checked') for e, _ in evs)
         tick = '<span class="tick" title="This group has been in touch with us">✓</span> ' if ok else ''
         links_g.append(f'<a href="/posters/group/{s}/" data-n="{E(org.lower())}">{tick}{E(org)}</a>')
         n_ok += ok
 
+    # remove pages for groups that no longer exist (e.g. merged in GROUP_NAMES)
+    import shutil
+    gdir = os.path.join(out, 'group')
+    for d in os.listdir(gdir) if os.path.isdir(gdir) else []:
+        if d not in used and os.path.isdir(os.path.join(gdir, d)): shutil.rmtree(os.path.join(gdir, d))
     index = f'''<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Free posters, calendars and posts for groups | Community Pages</title><meta name="robots" content="noindex,follow"><link rel="icon" href="/favicon.ico" sizes="any">
