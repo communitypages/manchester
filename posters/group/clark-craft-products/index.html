@@ -78,13 +78,13 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 <p><b>Text to go with it</b></p>
 <textarea class="post" id="post">What&#x27;s on at Clark Craft Products 👇
 
-Thursdays: Crochet &amp; Knitting Social Evening 18:30, Needle Felting Drop-in 18:30
+Thursdays: Needle Felting Drop-in 18:30, Crochet &amp; Knitting Social Evening 18:30
 Sundays: Knit &amp; Knatter 13:00
 
 📍 Clark Craft Products, BL0
 Everyone welcome! More free and low-cost activities near you: communitypages.org.uk</textarea>
 <p><button class="btn y" type="button" id="copy">Copy the text</button> <span class="small" id="copied" aria-live="polite"></span></p></div>
-<script type="application/json" id="pic-data">{"kind": "group", "name": "Clark Craft Products", "headline": "What's on at Clark Craft Products", "base": "Clark Craft Products, BL0", "where": "Clark Craft Products, BL0", "items": [["Thu", "Crochet & Knitting Social Evening", "18:30"], ["Sun", "Knit & Knatter", "13:00"], ["Thu", "Needle Felting Drop-in", "18:30"]], "web": "communitypages.org.uk", "many": false, "events": [{"t": "Crochet & Knitting Social Evening", "s": "18:30", "c": "£5 and under", "p": "Clark Craft Products, BL0", "d": "2026-11-12", "ed": null, "r": {"freq": "weekly", "byday": ["TH"]}}, {"t": "Needle Felting Drop-in", "s": "18:30", "c": "£5 and under", "p": "Clark Craft Products, BL0", "d": "2026-11-12", "ed": null, "r": {"freq": "weekly", "byday": ["TH"]}}, {"t": "Knit & Knatter", "s": "13:00", "c": "£5 and under", "p": "Clark Craft Products, BL0", "d": "2026-11-15", "ed": null, "r": {"freq": "weekly", "byday": ["SU"]}}]}</script>
+<script type="application/json" id="pic-data">{"kind": "group", "name": "Clark Craft Products", "headline": "What's on at Clark Craft Products", "base": "Clark Craft Products, BL0", "where": "Clark Craft Products, BL0", "items": [["Thu", "Needle Felting Drop-in", "18:30"], ["Sun", "Knit & Knatter", "13:00"], ["Thu", "Crochet & Knitting Social Evening", "18:30"]], "web": "communitypages.org.uk", "many": false, "events": [{"t": "Knit & Knatter", "s": "13:00", "c": "£5 and under", "p": "Clark Craft Products, BL0", "d": "2026-11-15", "ed": null, "r": {"freq": "weekly", "byday": ["SU"]}}, {"t": "Needle Felting Drop-in", "s": "18:30", "c": "£5 and under", "p": "Clark Craft Products, BL0", "d": "2026-11-12", "ed": null, "r": {"freq": "weekly", "byday": ["TH"]}}, {"t": "Crochet & Knitting Social Evening", "s": "18:30", "c": "£5 and under", "p": "Clark Craft Products, BL0", "d": "2026-11-12", "ed": null, "r": {"freq": "weekly", "byday": ["TH"]}}]}</script>
 </main><script>{
 const D=JSON.parse(document.getElementById('pic-data')?.textContent||'null');
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.print=b.dataset.p;window.print()}));
