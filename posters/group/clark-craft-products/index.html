@@ -73,13 +73,13 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 <p><b>Text to go with it</b></p>
 <textarea class="post" id="post" readonly>What&#x27;s on at Clark Craft Products 👇
 
-Thursdays: Needle Felting Drop-in 18:30, Crochet &amp; Knitting Social Evening 18:30
+Thursdays: Crochet &amp; Knitting Social Evening 18:30, Needle Felting Drop-in 18:30
 Sundays: Knit &amp; Knatter 13:00
 
 📍 Clark Craft Products, BL0
 Everyone welcome! More free and low-cost activities near you: communitypages.org.uk</textarea>
 <p><button class="btn y" type="button" id="copy">Copy the text</button> <span class="small" id="copied" aria-live="polite"></span></p></div>
-<script type="application/json" id="pic-data">{"name": "Clark Craft Products", "where": "Clark Craft Products, BL0", "items": [["Thu", "Needle Felting Drop-in", "18:30"], ["Sun", "Knit & Knatter", "13:00"], ["Thu", "Crochet & Knitting Social Evening", "18:30"]], "web": ""}</script>
+<script type="application/json" id="pic-data">{"name": "Clark Craft Products", "where": "Clark Craft Products, BL0", "items": [["Thu", "Crochet & Knitting Social Evening", "18:30"], ["Sun", "Knit & Knatter", "13:00"], ["Thu", "Needle Felting Drop-in", "18:30"]], "web": ""}</script>
 </main><script>{
 const D=JSON.parse(document.getElementById('pic-data')?.textContent||'null');
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.print=b.dataset.p;window.print()}));

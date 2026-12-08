@@ -73,16 +73,16 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 <p><b>Text to go with it</b></p>
 <textarea class="post" id="post" readonly>What&#x27;s on at Bolton Libraries 👇
 
-Mondays: Digital Drop-in (Tea &amp; Chat), Horwich Library 14:00, Digital Drop-in (Tea &amp; Chat), Farnworth Library 14:00
+Mondays: Digital Drop-in (Tea &amp; Chat), Farnworth Library 14:00, Digital Drop-in (Tea &amp; Chat), Horwich Library 14:00
 Tuesdays: Baby Time, Bolton Central Library 10:30, Mah Jong, Bolton Central Library 13:00, Digital Drop-in (Tea &amp; Chat), Harwood Library 14:00, Singing for Health, Bolton Central Library 14:15
 Wednesdays: Toddler Tales 11:00, Precious Gems arts and crafts, Bolton Central Library 12:00
-Thursdays: Digital Skills Job Club, Bolton Central Library 10:00, Poetry Appreciation Group, Bolton Central Library 11:00, Scrabble Group, Bolton Central Library 13:00, Digital Drop-in (Tea &amp; Chat), Bolton Central Library 14:00, Digital Drop-in (Tea &amp; Chat), Little Lever Library 14:00, Reading Group, Bolton Central Library 18:15
+Thursdays: Digital Skills Job Club, Bolton Central Library 10:00, Poetry Appreciation Group, Bolton Central Library 11:00, Scrabble Group, Bolton Central Library 13:00, Digital Drop-in (Tea &amp; Chat), Little Lever Library 14:00, Digital Drop-in (Tea &amp; Chat), Bolton Central Library 14:00, Reading Group, Bolton Central Library 18:15
 Fridays: Toddler Tales 11:00, Reading Friends, Bolton Central Library 14:00, Greater Manchester Databank drop-in, Bolton Central Library 14:00, Digital Drop-in (Tea &amp; Chat), Westhoughton Library 14:00
 Saturdays: Lego Group, Bolton Central Library 10:00, Graphic Novel Group, Bolton Central Library 15:30
 
 Everyone welcome! More free and low-cost activities near you: communitypages.org.uk</textarea>
 <p><button class="btn y" type="button" id="copy">Copy the text</button> <span class="small" id="copied" aria-live="polite"></span></p></div>
-<script type="application/json" id="pic-data">{"name": "Bolton Libraries", "where": "", "items": [["Mon", "Digital Drop-in (Tea & Chat), Horwich Library", "14:00"], ["Tue", "Baby Time, Bolton Central Library", "10:30"], ["Wed", "Toddler Tales", "11:00"], ["Thu", "Digital Skills Job Club, Bolton Central Library", "10:00"], ["Fri", "Toddler Tales", "11:00"], ["Sat", "Lego Group, Bolton Central Library", "10:00"]], "web": "boltonlams.co.uk/downloads/file/125/bolton-libary-and-museum-what-s-on-july-dec-2026"}</script>
+<script type="application/json" id="pic-data">{"name": "Bolton Libraries", "where": "", "items": [["Mon", "Digital Drop-in (Tea & Chat), Farnworth Library", "14:00"], ["Tue", "Baby Time, Bolton Central Library", "10:30"], ["Wed", "Toddler Tales", "11:00"], ["Thu", "Digital Skills Job Club, Bolton Central Library", "10:00"], ["Fri", "Toddler Tales", "11:00"], ["Sat", "Lego Group, Bolton Central Library", "10:00"]], "web": "boltonlams.co.uk/downloads/file/125/bolton-libary-and-museum-what-s-on-july-dec-2026"}</script>
 </main><script>{
 const D=JSON.parse(document.getElementById('pic-data')?.textContent||'null');
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.print=b.dataset.p;window.print()}));
