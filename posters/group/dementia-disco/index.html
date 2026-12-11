@@ -126,12 +126,12 @@ canvas.pic{width:100%;max-width:440px;height:auto;display:block;box-shadow:0 10p
 <p><b>Text to go with it</b></p>
 <textarea class="post" id="post">What&#x27;s on at Dementia Disco 👇
 
-Saturdays: Dementia Disco – Cheadle Hulme 17:00, Dementia Disco 17:00, Dementia Disco 17:00
+Saturdays: Dementia Disco 17:00, Dementia Disco – Cheadle Hulme 17:00, Dementia Disco 17:00
 
 Everyone welcome!
 Find more activities near you on communitypages.org.uk</textarea>
 <p><button class="btn y" type="button" id="copy">Copy the text</button> <span class="small" id="copied" aria-live="polite"></span></p></div>
-<script type="application/json" id="pic-data">{"kind": "group", "name": "Dementia Disco", "headline": "What's on at Dementia Disco", "base": "", "where": "", "items": [["Sat", "Dementia Disco – Cheadle Hulme", "17:00"], ["Sat", "Dementia Disco", "17:00"], ["Sat", "Dementia Disco", "17:00"]], "web": "portal.dementiadisco.org  ·  0300 102 7042", "contactable": true, "many": true, "events": [{"t": "Dementia Disco – Cheadle Hulme", "s": "17:00", "c": "Free", "p": "Ladybridge Park Residents Club, SK8", "d": "2026-12-12", "ed": null, "r": {"freq": "monthly", "byday": ["SA"], "pos": [2]}}, {"t": "Dementia Disco", "s": "17:00", "c": "Free", "p": "Heaton Mersey Conservative Club, SK4", "d": "2026-11-28", "ed": null, "r": {"freq": "monthly", "byday": ["SA"], "pos": [4]}}, {"t": "Dementia Disco", "s": "17:00", "c": "Free", "p": "Timperley Sports Club, WA15", "d": "2026-12-19", "ed": null, "r": {"freq": "monthly", "byday": ["SA"], "pos": [3]}}]}</script>
+<script type="application/json" id="pic-data">{"kind": "group", "name": "Dementia Disco", "headline": "What's on at Dementia Disco", "base": "", "where": "", "items": [["Sat", "Dementia Disco", "17:00"], ["Sat", "Dementia Disco – Cheadle Hulme", "17:00"], ["Sat", "Dementia Disco", "17:00"]], "web": "portal.dementiadisco.org  ·  0300 102 7042", "contactable": true, "many": true, "events": [{"t": "Dementia Disco", "s": "17:00", "c": "Free", "p": "Heaton Mersey Conservative Club, SK4", "d": "2026-11-28", "ed": null, "r": {"freq": "monthly", "byday": ["SA"], "pos": [4]}}, {"t": "Dementia Disco – Cheadle Hulme", "s": "17:00", "c": "Free", "p": "Ladybridge Park Residents Club, SK8", "d": "2026-12-12", "ed": null, "r": {"freq": "monthly", "byday": ["SA"], "pos": [2]}}, {"t": "Dementia Disco", "s": "17:00", "c": "Free", "p": "Timperley Sports Club, WA15", "d": "2026-12-19", "ed": null, "r": {"freq": "monthly", "byday": ["SA"], "pos": [3]}}]}</script>
 </main><script>{
 const D=JSON.parse(document.getElementById('pic-data')?.textContent||'null');
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.print=b.dataset.p;window.print()}));
